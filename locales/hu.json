@@ -280,7 +280,7 @@
     "view_cart": "Kosár megtekintése",
     "your_cart": "Kosár",
     "items_added_to_cart": {
-      "one": "1 tétel hozzáadva a kosárhoz",
+      "one": "{{ count }} tétel került a kosárba",
       "other": "{{ count }} tétel hozzáadva a kosárhoz"
     },
     "item_count_cutoff": "Több mint {{ count }} tétel",
@@ -303,7 +303,8 @@
     "in_store_available": "Készleten az üzletben",
     "in_store_also_available": "Az üzletben is kapható, itt személyesen is megvásárolható",
     "in_store_only": "Személyesen megvásárolható ebben az üzletben. Átvételre itt nincs lehetőség.",
-    "in_store_available_at_html": "Készleten itt: <b>{{ location }}</b>"
+    "in_store_available_at_html": "Készleten itt: <b>{{ location }}</b>",
+    "items_added_to_cart_single": "1 tétel hozzáadva a kosárhoz"
   },
   "gift_cards": {
     "issued": {

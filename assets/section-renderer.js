@@ -134,7 +134,7 @@ class SectionRenderer {
    * @param {boolean} useCache - Whether to use the cache
    * @param {URL} url - The URL to render the section for
    * @param {AbortSignal} [signal] - A signal that cancels the section render fetch
-   * @returns {Promise<string>} The rendered section HTML
+   * @returns {Promise<string>} The section HTML, or the body of a response that isn't ok
    */
   async getSectionHTML(sectionId, useCache = true, url = new URL(window.location.href), signal) {
     const sectionUrl = buildSectionRenderingURL(sectionId, url);
@@ -149,9 +149,7 @@ class SectionRenderer {
       if (cachedHTML) return cachedHTML;
     }
 
-    pendingPromise = fetch(sectionUrl, { signal }).then((response) => {
-      return response.text();
-    });
+    pendingPromise = this.#fetchSectionHTML(sectionUrl, signal);
 
     if (shouldSharePendingPromise) {
       pendingPromise = pendingPromise.finally(() => {
@@ -161,9 +159,22 @@ class SectionRenderer {
       this.#pendingPromises.set(sectionUrl, pendingPromise);
     }
 
-    const sectionHTML = await pendingPromise;
+    return pendingPromise;
+  }
 
-    this.#cache.set(sectionUrl, sectionHTML);
+  /**
+   * Fetches a section's HTML and caches it when the response is ok. A response that isn't ok is
+   * returned but not cached, so an error page isn't served from the cache until the page reloads.
+   * The cache write happens here so that it lands before the caller clears its pending entry.
+   * @param {string} sectionUrl - The section rendering URL
+   * @param {AbortSignal} [signal] - A signal that cancels the fetch
+   * @returns {Promise<string>} The response body
+   */
+  async #fetchSectionHTML(sectionUrl, signal) {
+    const response = await fetch(sectionUrl, { signal });
+    const sectionHTML = await response.text();
+    if (response.ok) this.#cache.set(sectionUrl, sectionHTML);
+
     return sectionHTML;
   }
 

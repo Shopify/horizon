@@ -70,7 +70,7 @@
 
 <div
   ref="cardGallery"
-  class="card-gallery card-gallery-{{ block.id }} spacing-style border-style{% if has_badges %} card-gallery--badge-{{ badge_position }}{% endif %}"
+  class="card-gallery spacing-style border-style{% if has_badges %} card-gallery--badge-{{ badge_position }}{% endif %}"
   style="
     {% render 'border-override', settings: block_settings %}
     {% render 'spacing-style', settings: block_settings %}
@@ -146,6 +146,8 @@
             assign max_visible_slide_count = 2
           endif
 
+          assign first_hidden_media_id = ''
+
           capture slides
             for media in media_list_to_show
               assign hidden = false
@@ -156,6 +158,9 @@
                 if forloop.first == false
                   # hide all variant images that aren't the first one
                   assign hidden = true
+                  if first_hidden_media_id == blank
+                    assign first_hidden_media_id = media.id
+                  endif
                 endif
               endif
 
@@ -197,6 +202,13 @@
           endif
 
           assign slideshow_attributes = 'data-generic-media-size="[generic_media_size]"' | replace: '[generic_media_size]', generic_media_size
+
+          # When every other media is a hidden variant image, the hover has no shown slide to move to,
+          # so name the next media for it to reveal. A variant that the page chose keeps its own image.
+          if settings.show_second_image_on_hover and visible_slide_count == 1 and first_hidden_media_id != blank and product.selected_variant == blank
+            assign slideshow_attributes = slideshow_attributes | append: ' data-hover-slide-id="' | append: first_hidden_media_id | append: '"'
+          endif
+
           if settings.product_card_carousel == false
             assign slideshow_attributes = slideshow_attributes | append: ' disabled="true"'
           endif

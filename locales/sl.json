@@ -291,7 +291,7 @@
     "view_cart": "Prikaži košarico",
     "your_cart": "Vaša košarica",
     "items_added_to_cart": {
-      "one": "1 izdelek je dodan v košarico",
+      "one": "{{ count }} kos je dodan v košarico",
       "other": "Toliko izdelkov je dodanih v košarico: {{ count }}",
       "few": "Toliko izdelkov je dodanih v košarico: {{ count }}",
       "two": "Toliko izdelkov je dodanih v košarico: {{ count }}"
@@ -315,7 +315,8 @@
     "in_store_available": "Na zalogi v trgovini",
     "in_store_also_available": "Na prodaj tudi v trgovini — tukaj lahko izdelek kupite osebno",
     "in_store_only": "Kupite osebno v tej trgovini. Prevzem tukaj ni na voljo.",
-    "in_store_available_at_html": "Na zalogi na lokaciji <b>{{ location }}</b>"
+    "in_store_available_at_html": "Na zalogi na lokaciji <b>{{ location }}</b>",
+    "items_added_to_cart_single": "1 izdelek je dodan v košarico"
   },
   "gift_cards": {
     "issued": {

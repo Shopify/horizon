@@ -523,7 +523,9 @@
     .button-secondary,
     .header-actions__action {
       /* reset style from base.css */
-      transition: color var(--header-content-transition-timing), border-color var(--header-content-transition-timing);
+      transition:
+        color var(--header-content-transition-timing),
+        border-color var(--header-content-transition-timing);
     }
   }
 
@@ -908,8 +910,8 @@
       align-items: center;
       padding-block: 0;
 
-      /* Match the page gutter so edge icons visually align with in-flow content.
-         --page-margin already includes the larger safe-area inset at this breakpoint. */
+      /* Inset the edge buttons by the page gutter, like in-flow content.
+         --page-margin already includes the larger safe-area inset. */
       padding-inline: var(--page-margin);
 
       .header-logo {
@@ -926,11 +928,6 @@
 
       .search-action {
         grid-area: leftB;
-      }
-
-      .header__icon--menu {
-        justify-content: flex-start;
-        padding-inline: 0;
       }
 
       header-actions {
@@ -952,8 +949,8 @@
     align-items: center;
     padding-block: 0;
 
-    /* Match the page gutter so edge icons visually align with in-flow content.
-       --page-margin already includes the larger safe-area inset at this breakpoint. */
+    /* Inset the edge buttons by the page gutter, like in-flow content.
+       --page-margin already includes the larger safe-area inset. */
     padding-inline: var(--page-margin);
 
     .header-logo {
@@ -970,12 +967,6 @@
 
     .search-action {
       grid-area: leftB;
-    }
-
-    /* Pin glyphs to the content edge of the 44px bookend; keep the full tap target */
-    .header__icon--menu {
-      justify-content: flex-start;
-      padding-inline: 0;
     }
 
     header-actions {

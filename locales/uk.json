@@ -315,7 +315,7 @@
       "many": "Товарів: {{ count }}"
     },
     "items_added_to_cart": {
-      "one": "У кошик додано 1 одиницю",
+      "one": "До кошика додано {{ count }} одиницю",
       "other": "У кошик додано одиниць: {{ count }}",
       "few": "У кошик додано одиниць: {{ count }}",
       "many": "У кошик додано одиниць: {{ count }}"
@@ -337,7 +337,8 @@
     "in_store_available": "В наявності в магазині",
     "in_store_also_available": "Також продається в магазині — можна придбати тут особисто",
     "in_store_only": "Купуйте особисто в цьому магазині. Самовивіз тут недоступний.",
-    "in_store_available_at_html": "В наявності в <b>{{ location }}</b>"
+    "in_store_available_at_html": "В наявності в <b>{{ location }}</b>",
+    "items_added_to_cart_single": "У кошик додано 1 одиницю"
   },
   "fields": {
     "separator": "до"

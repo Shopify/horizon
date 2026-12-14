@@ -13,7 +13,9 @@
     transform: rotate(180deg);
   }
 
+  /* Keep the icon at its set size when a long summary label wraps beside it */
   summary .svg-wrapper {
+    flex-shrink: 0;
     margin-inline-start: auto;
     height: var(--icon-size-xs);
     width: var(--icon-size-xs);

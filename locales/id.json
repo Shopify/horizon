@@ -281,7 +281,7 @@
     "view_cart": "Lihat keranjang",
     "your_cart": "Keranjang Anda",
     "items_added_to_cart": {
-      "one": "1 item ditambahkan ke keranjang",
+      "one": "{{ count }} item ditambahkan ke keranjang",
       "other": "{{ count }} item ditambahkan ke keranjang"
     },
     "quick_order_list": "Daftar pesanan cepat",
@@ -303,7 +303,8 @@
     "in_store_available_at_html": "Stok tersedia di <b>{{ location }}</b>",
     "in_store_available": "Stok tersedia di toko",
     "in_store_only": "Beli langsung di toko ini. Penjemputan tidak tersedia di sini.",
-    "in_store_also_available": "Juga dijual di toko — Anda dapat membelinya langsung di sini"
+    "in_store_also_available": "Juga dijual di toko — Anda dapat membelinya langsung di sini",
+    "items_added_to_cart_single": "1 item ditambahkan ke keranjang"
   },
   "gift_cards": {
     "issued": {

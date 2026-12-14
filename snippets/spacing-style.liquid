@@ -14,7 +14,8 @@
   for key in keys
     assign value = settings[key]
 
-    if value != blank
+    # 0 is already the .spacing-style default, so it is left out
+    if value != blank and value != 0
       echo '--'
       echo key
       echo ': '

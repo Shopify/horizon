@@ -54,8 +54,30 @@
     min-height: var(--minimum-touch-target);
   }
 
+  /* The heading takes the width left beside the icons, breaking a word wider than that width,
+     so the trailing icon stays in the row */
+  .details__heading {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* Keep the icon at its set width when a long heading wraps beside it. In a row too narrow for that, it gives
+     way to the trailing icon and a readable heading width, at most half the row, but not below the default
+     icon size */
   .details__icon {
+    --details-heading-min-inline-size: min(6em, 50%);
+
+    flex-shrink: 0;
+    max-inline-size: max(
+      var(--icon-size-sm),
+      calc(100% - var(--icon-size-xs) - var(--margin-xs) - var(--details-heading-min-inline-size))
+    );
     height: auto;
     margin-inline-end: var(--margin-xs);
+  }
+
+  /* A row without a heading keeps no heading width beside the icon */
+  .details__icon--no-heading {
+    --details-heading-min-inline-size: 0px;
   }
 {% endstylesheet %}

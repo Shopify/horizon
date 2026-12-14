@@ -303,7 +303,7 @@
       "other": "{{ count }} ఉత్పత్తులు"
     },
     "items_added_to_cart": {
-      "one": "1 ఐటెమ్ కార్ట్‌కు జోడించబడింది",
+      "one": "కార్ట్‌కు {{ count }} ఐటెమ్ జోడించబడింది",
       "other": "{{ count }} ఐటెమ్‌లు కార్ట్‌కు జోడించబడ్డాయి"
     },
     "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "సుంకాలు మరియు పన్నులు చేర్చబడ్డాయి. చెక్‌అవుట్ వద్ద తగ్గింపులు, ఫీజులు మరియు <a href=\"{{ link }}\">షిప్పింగ్</a> లెక్కించబడతాయి.",
@@ -323,7 +323,8 @@
     "in_store_available": "స్టోర్‌లో స్టాక్ ఉంది",
     "in_store_also_available": "స్టోర్‌లో కూడా విక్రయించబడుతుంది, మీరు దీన్ని ఇక్కడ నేరుగా కొనుగోలు చేయవచ్చు",
     "in_store_only": "ఈ స్టోర్‌లో నేరుగా కొనుగోలు చేయండి. ఇక్కడ పికప్ అందుబాటులో లేదు.",
-    "in_store_available_at_html": "<b>{{ location }}</b> వద్ద స్టాక్ ఉంది"
+    "in_store_available_at_html": "<b>{{ location }}</b> వద్ద స్టాక్ ఉంది",
+    "items_added_to_cart_single": "1 ఐటెమ్ కార్ట్‌కు జోడించబడింది"
   },
   "fields": {
     "separator": "వరకు"

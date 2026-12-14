@@ -175,10 +175,19 @@
   }
 
   /*
-   * Force Safari to recalculate the timeline state on timeline refresh (after loop)
+   * Stop the content animation while the loop transition moves slides, and make Safari recalculate
+   * the timeline state after the loop
    */
   slideshow-component[refreshing-timeline] .slide__content {
     animation: none;
+  }
+
+  /*
+   * Show the resting state of the centered slide while the loop transition moves slides. The other
+   * slides keep the hidden base style.
+   */
+  slideshow-component[refreshing-timeline] slideshow-slide[resting] .slide__content {
+    opacity: 1;
   }
 
   slideshow-slide .slide__image-container--rounded {

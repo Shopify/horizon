@@ -468,12 +468,15 @@ export class ProductCard extends ProductCardLink {
 
     if (!slideshow) return;
 
+    this.#hiddenSlidePreview++;
     this.resetVariant.cancel();
     slideshow.select({ id }, undefined, { animate: false });
   }
 
   /**
-   * Previews the next image.
+   * Previews the next image. When every other media of the card is a hidden variant image, the card
+   * gallery names the next one in `data-hover-slide-id`, and the preview reveals it, unless the
+   * shopper chose a variant: the card then keeps the chosen variant's image.
    * @param {PointerEvent} event - The pointer event.
    */
   previewImage(event) {
@@ -485,12 +488,47 @@ export class ProductCard extends ProductCardLink {
 
     this.resetVariant.cancel();
 
+    const hoverSlideId = slideshow.getAttribute('data-hover-slide-id');
+
     if (this.#previousSlideIndex != null && this.#previousSlideIndex > 0) {
       slideshow.select(this.#previousSlideIndex, undefined, { animate: false });
+    } else if (hoverSlideId && !this.variantPicker?.selectedOption) {
+      this.#previewHiddenSlide(slideshow, hoverSlideId);
     } else {
       slideshow.next(undefined, { animate: false });
       setTimeout(() => this.#preloadNextPreviewImage());
     }
+  }
+
+  /** Counts hidden-slide previews, so that a leave or a swatch preview cancels a pending one. */
+  #hiddenSlidePreview = 0;
+
+  /**
+   * Reveals a hidden slide once its image is ready. A hidden slide does not load its lazy image, so
+   * revealing it at once would show a blank gallery until the image arrives. Safari reports a lazy
+   * image that has not started to load as complete with no width, so the wait runs until the image
+   * has a width. The slide shows only if this hover is still the latest, the pointer is still on
+   * the gallery, no variant was chosen while the image loaded, and the image did not fail to load.
+   * @param {import('slideshow').Slideshow} slideshow - The card's slideshow.
+   * @param {string} id - The slide ID.
+   */
+  async #previewHiddenSlide(slideshow, id) {
+    const preview = ++this.#hiddenSlidePreview;
+    const slide = slideshow.refs.slides?.find((element) => element.getAttribute('slide-id') === id);
+    const image = slide?.querySelector('img');
+
+    if (image instanceof HTMLImageElement) {
+      if (!image.complete || !image.naturalWidth) {
+        image.loading = 'eager';
+        await image.decode().catch(() => {});
+        if (preview !== this.#hiddenSlidePreview) return;
+        if (this.variantPicker?.selectedOption) return;
+        if (!this.refs.cardGallery?.matches(':hover')) return;
+      }
+      if (!image.naturalWidth) return;
+    }
+
+    slideshow.select({ id }, undefined, { animate: false });
   }
 
   /**
@@ -499,6 +537,8 @@ export class ProductCard extends ProductCardLink {
    */
   resetImage(event) {
     if (event.pointerType !== 'mouse') return;
+
+    this.#hiddenSlidePreview++;
 
     const { slideshow } = this.refs;
 

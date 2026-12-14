@@ -290,7 +290,7 @@
     "view_cart": "Zobraziť košík",
     "your_cart": "Váš košík",
     "items_added_to_cart": {
-      "one": "1 položka sa pridala do košíka",
+      "one": "Do košíka sa pridala {{ count }} položka",
       "other": "Počet položiek pridaných do košíka: {{ count }}",
       "few": "Počet položiek pridaných do košíka: {{ count }}",
       "many": "Počet položiek pridaných do košíka: {{ count }}"
@@ -315,7 +315,8 @@
     "in_store_available": "Na sklade v obchode",
     "in_store_also_available": "Predáva sa aj v obchode – môžete si ho tu kúpiť osobne",
     "in_store_only": "Kúpte osobne v tomto obchode. Vyzdvihnutie tu nie je možné.",
-    "in_store_available_at_html": "Na sklade v lokalite <b>{{ location }}</b>"
+    "in_store_available_at_html": "Na sklade v lokalite <b>{{ location }}</b>",
+    "items_added_to_cart_single": "1 položka sa pridala do košíka"
   },
   "gift_cards": {
     "issued": {

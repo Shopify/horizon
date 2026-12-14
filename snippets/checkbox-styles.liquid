@@ -38,7 +38,7 @@
     display: block;
     cursor: pointer;
 
-    /* Outline is on the SVG instead, to allow it to have border-radius */
+    /* Outline is on the label's ::before box instead, to allow it to have border-radius */
     &:focus-visible {
       outline: none;
     }
@@ -52,7 +52,9 @@
     min-width: var(--minimum-touch-target);
   }
 
-  .checkbox .icon-checkmark {
+  .checkbox__label::before {
+    content: '';
+    box-sizing: border-box;
     height: var(--checkbox-size);
     width: var(--checkbox-size);
     flex-shrink: 0;
@@ -61,17 +63,25 @@
     background-color: var(--color-background);
   }
 
-  .checkbox__input:focus-visible + .checkbox__label .icon-checkmark {
+  .checkbox__input:focus-visible + .checkbox__label::before {
     outline: var(--focus-outline-width) solid currentcolor;
     outline-offset: var(--focus-outline-offset);
   }
 
-  .checkbox__input:checked + .checkbox__label .icon-checkmark {
+  .checkbox__input:checked + .checkbox__label::before {
     background-color: var(--color-foreground);
     border-color: var(--color-foreground);
+
+    /* Forced colors replace the box's fill with the page color, so a ticked box sets a system color */
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background-color: canvastext;
+      border-color: canvastext;
+      outline-color: canvastext;
+    }
   }
 
-  .checkbox__input:disabled + .checkbox__label .icon-checkmark {
+  .checkbox__input:disabled + .checkbox__label::before {
     background-color: var(--input-disabled-background-color);
     border-color: var(--input-disabled-border-color);
   }
@@ -83,10 +93,38 @@
     text-overflow: ellipsis;
   }
 
-  .checkbox .icon-checkmark path {
-    stroke: var(--color-background);
+  /* The checkmark covers the box, and its transparent border keeps the mark inside the box's border */
+  .checkbox__label::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    width: var(--checkbox-size);
+    height: var(--checkbox-size);
+    border: var(--checkbox-border);
+    border-color: transparent;
+    background-color: var(--color-background);
     opacity: var(--checkbox-path-opacity);
+    mask-image: var(--icon-checkmark-mask);
+    mask-origin: content-box;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
     transition: opacity var(--animation-speed) var(--animation-easing);
+
+    /* Forced colors replace background colors, which would hide the mark */
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background-color: canvas;
+    }
+  }
+
+  .checkbox__input:disabled:where(:checked) + .checkbox__label::before {
+    @media (forced-colors: active) {
+      background-color: graytext;
+      border-color: graytext;
+    }
   }
 
   .checkbox__input:disabled + .checkbox__label {

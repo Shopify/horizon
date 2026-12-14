@@ -303,7 +303,7 @@
       "other": "{{ count }} toodet"
     },
     "items_added_to_cart": {
-      "one": "1 üksus lisatud ostukorvi",
+      "one": "Ostukorvi lisati {{ count }} üksus",
       "other": "{{ count }} üksust lisatud ostukorvi"
     },
     "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "Tollimaksud ja maksud on hinna sees. Allahindlused, tasud ja <a href=\"{{ link }}\">tarne</a> arvutatakse kassas.",
@@ -323,7 +323,8 @@
     "in_store_available": "Poes laos",
     "in_store_also_available": "Müügil ka poes – saad seda siit kohapealt osta",
     "in_store_only": "Osta sellest poest kohapealt. Järeletulemist siin ei pakuta.",
-    "in_store_available_at_html": "Laos asukohas <b>{{ location }}</b>"
+    "in_store_available_at_html": "Laos asukohas <b>{{ location }}</b>",
+    "items_added_to_cart_single": "1 üksus lisatud ostukorvi"
   },
   "fields": {
     "separator": "kuni"

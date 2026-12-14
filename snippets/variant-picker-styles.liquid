@@ -208,6 +208,10 @@
     border: var(--options-border-width) solid var(--color-variant-border);
     border-radius: var(--options-border-radius);
     overflow: clip;
+
+    /* Chromium can round the border and the clip edge of the pill to different device pixels in the
+       sticky product details. Paint containment gives both one pixel-aligned origin. */
+    contain: paint;
     justify-content: center;
     min-height: 3.25em;
     min-width: fit-content;
@@ -379,6 +383,7 @@
     border: none;
     flex-basis: auto;
     min-height: auto;
+    contain: none;
   }
 
   .variant-option__button-label:has(:checked) {

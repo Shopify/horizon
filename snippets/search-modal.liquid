@@ -104,6 +104,7 @@
             type="button"
             class="button predictive-search__close-modal-button"
             aria-label="{{ 'accessibility.close_dialog' | t }}"
+            aria-keyshortcuts="Control+K Meta+K"
             on:click="dialog-component/closeDialog"
             ref="closeModalButton"
           >
@@ -415,7 +416,8 @@
     background: transparent;
     color: var(--color-foreground);
     opacity: 0.68;
-    transition: opacity var(--animation-speed-medium) var(--animation-timing-fade-out),
+    transition:
+      opacity var(--animation-speed-medium) var(--animation-timing-fade-out),
       visibility var(--animation-speed-medium) var(--animation-timing-fade-out);
 
     &:hover {
@@ -444,7 +446,8 @@
     justify-content: center;
     width: var(--icon-size-lg);
     height: var(--icon-size-lg);
-    transition: background-color var(--animation-speed-medium) ease-in-out,
+    transition:
+      background-color var(--animation-speed-medium) ease-in-out,
       transform var(--animation-speed-medium) var(--animation-timing-bounce);
     border-radius: 50%;
 
@@ -471,7 +474,8 @@
   .predictive-search__search-button {
     margin: auto;
     z-index: var(--layer-raised);
-    transition: transform var(--animation-speed-medium) var(--animation-timing-bounce),
+    transition:
+      transform var(--animation-speed-medium) var(--animation-timing-bounce),
       box-shadow var(--animation-speed-medium) var(--animation-timing-hover);
     transform-origin: center;
 

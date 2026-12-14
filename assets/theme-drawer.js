@@ -1,6 +1,6 @@
 import { Component } from '@theme/component';
 import { trapFocus, removeTrapFocus } from '@theme/focus';
-import { isClickedOutside, lockScroll, onAnimationEnd, unlockScroll } from '@theme/utilities';
+import { isPointWithinElement, lockScroll, onAnimationEnd, unlockScroll } from '@theme/utilities';
 import { getScrollTop, scrollTo } from '@theme/scroll-container';
 
 /** Viewport width below which the drawer opens as a modal overlay (no squeeze). */
@@ -19,7 +19,12 @@ const MODAL_BREAKPOINT = 990;
  * panel is a modal dialog (`showModal()`) — native focus trap, scroll-lock,
  * and ARIA semantics. Same focus-on-close-button + restore-on-close UX.
  *
- * Dispatches {@link DrawerOpenEvent} and {@link DrawerCloseEvent}.
+ * A drawer with the `close-on-outside-click` attribute also closes when the
+ * shopper clicks the page outside the panel on wide viewports, as a backdrop
+ * click closes it on narrow ones. Drawers without it stay open beside the page.
+ *
+ * Dispatches {@link DrawerOpenEvent}, {@link DrawerCloseEvent} and the cancelable
+ * {@link DrawerOutsideClickEvent}.
  *
  * @typedef {object} Refs
  * @property {HTMLDialogElement} panel - The dialog that owns all visual styles and animation.
@@ -32,6 +37,13 @@ export class ThemeDrawer extends Component {
   /** Monotonically increasing counter for z-index stacking of multiple open drawers. */
   static #stackOrder = 0;
 
+  /**
+   * The drawer whose sidebar focus trap is installed. `trapFocus()` keeps one
+   * trap for the page, and a drawer restored from the previous page has none.
+   * @type {ThemeDrawer | null}
+   */
+  static #focusTrapOwner = null;
+
   /** @type {boolean} */
   #isClosing = false;
 
@@ -42,6 +54,15 @@ export class ThemeDrawer extends Component {
   /** Element to restore focus to when the drawer closes. */
   /** @type {HTMLElement | null} */
   #previouslyFocused = null;
+
+  /**
+   * Whether the latest primary pointer press started on the page outside the panel,
+   * so that a drag out of the panel is not an outside click.
+   */
+  #isOutsidePress = false;
+
+  /** Whether a press on the page lifted the sidebar focus trap until its click closes the drawer. */
+  #isFocusTrapSuspended = false;
 
   /** @type {MediaQueryList} */
   #modalQuery = window.matchMedia(`(max-width: ${MODAL_BREAKPOINT - 1}px)`);
@@ -84,6 +105,7 @@ export class ThemeDrawer extends Component {
     }
 
     document.addEventListener('keydown', this.#onKeyDown);
+    this.#addOutsideClickListeners();
     panel.addEventListener('click', this.#onBackdropClick);
     panel.addEventListener('close', this.#onNativeClose);
   }
@@ -93,26 +115,193 @@ export class ThemeDrawer extends Component {
     unlockScroll(this.refs.panel);
     this.#modalQuery.removeEventListener('change', this.#onModalBreakpointChange);
     this.#removeEventListeners();
-    removeTrapFocus();
+    this.#releaseFocusTrap();
     this.#deferredOpen = false;
   }
 
   /**
    * Closes the drawer when the user clicks the backdrop (outside the dialog
    * content area). Only meaningful in modal mode — in sidebar mode the
-   * dialog has no backdrop so this handler is inert.
+   * dialog has no backdrop so this handler is inert; `#onDocumentClick`
+   * handles outside clicks there.
+   *
+   * The browser dispatches a backdrop click to the dialog itself. A click on
+   * content in the panel targets that content, even when a click handler
+   * removed it before the click reaches the panel (a cart item's Remove button
+   * with reduced motion), so only the dialog's own target counts.
    *
    * @param {MouseEvent} event - The mouse event.
    */
   #onBackdropClick = (event) => {
     const { panel } = this.refs;
 
-    if (isClickedOutside(event, panel)) {
-      if (this.#hasOpenNestedDialog()) return;
+    if (event.target !== panel || isPointWithinElement(event.clientX, event.clientY, panel)) return;
+    if (this.#hasOpenNestedDialog()) return;
 
-      this.close();
-    }
+    this.close();
   };
+
+  /**
+   * Records whether a primary pointer press starts outside the panel, so that a
+   * text selection dragged from the panel onto the page does not close the
+   * drawer. The press is classified now, before any click handler can change
+   * the page under it. A secondary press never ends in a click, so it records no
+   * outside press.
+   *
+   * The browser focuses a pressed page control before its `click` closes the
+   * drawer, and the sidebar focus trap would pull that focus back into the
+   * panel. A primary press on the page that can close the drawer therefore lifts
+   * the trap first, so a field the shopper clicks is ready for typing.
+   *
+   * @param {PointerEvent} event - The pointer event.
+   */
+  #onDocumentPointerDown = (event) => {
+    this.#isOutsidePress = event.button === 0 && this.#isOutsidePath(event.composedPath());
+
+    if (!this.#isOutsidePress || ThemeDrawer.#focusTrapOwner !== this || this.#isFocusTrapSuspended) return;
+    if (!this.#closesOnOutsideClick()) return;
+
+    removeTrapFocus();
+    this.#isFocusTrapSuspended = true;
+  };
+
+  /**
+   * A press that the browser cancels, for example to start a drag or a scroll,
+   * ends without a click, so the drawer stays open with its focus trap.
+   */
+  #onDocumentPointerCancel = () => {
+    this.#isOutsidePress = false;
+    this.#resumeFocusTrap();
+  };
+
+  /**
+   * A mouse press can also end without a click or a cancel, for example a
+   * Control-click on macOS, which opens the context menu. A mouse `click` follows
+   * its `pointerup` in the same task, so the next task restores the focus trap
+   * only when no click closed the drawer. A touch `click` can come in a later
+   * task, so a touch press keeps the trap lifted until its click, its cancel or
+   * the next key press.
+   *
+   * @param {PointerEvent} event - The pointer event.
+   */
+  #onDocumentPointerUp = (event) => {
+    if (event.pointerType !== 'mouse' || !this.#isFocusTrapSuspended) return;
+
+    setTimeout(() => this.#resumeFocusTrap());
+  };
+
+  /**
+   * A touch press can end with neither a click nor a cancel, for example a tap on
+   * a disabled control. A key press does not come before the click of a tap, so
+   * the first key press restores a lifted focus trap before the key is handled,
+   * and Tab stays in the drawer.
+   */
+  #onDocumentKeyDown = () => {
+    this.#resumeFocusTrap();
+  };
+
+  /**
+   * Closes a `close-on-outside-click` drawer in sidebar mode when the shopper
+   * clicks the page outside the panel. The non-modal panel has no backdrop, so
+   * these clicks never reach `#onBackdropClick`. The click still reaches its
+   * target, and only the topmost drawer closes.
+   *
+   * The click's composed path is fixed when the click is dispatched, so a click
+   * handler that removes the clicked node, such as a cart item's Remove button,
+   * does not make a click in the panel look like an outside click. A keyboard or
+   * scripted click (`detail` 0) has no press, so it does not close the drawer.
+   * A {@link DrawerOutsideClickEvent} listener can cancel the close.
+   *
+   * @param {MouseEvent} event - The click event.
+   */
+  #onDocumentClick = (event) => {
+    const isOutsidePress = this.#isOutsidePress;
+    this.#isOutsidePress = false;
+
+    const path = event.composedPath();
+    if (isOutsidePress && event.detail > 0 && this.#isOutsidePath(path) && this.#closesOnOutsideClick()) {
+      if (this.dispatchEvent(new DrawerOutsideClickEvent(path))) {
+        this.#closeDialog({ outsideClick: true });
+        return;
+      }
+    }
+
+    this.#resumeFocusTrap();
+  };
+
+  /**
+   * @returns {boolean} Whether a click on the page outside the panel closes this drawer now.
+   */
+  #closesOnOutsideClick() {
+    if (!this.hasAttribute('close-on-outside-click') || this.#modalQuery.matches) return false;
+
+    return this.isOpen && this.#isTopmost() && !this.#hasOpenNestedDialog();
+  }
+
+  /**
+   * Restores the focus trap that a press on the page lifted, when that press did
+   * not close the drawer. Focus stays where it is, so a panel field the shopper
+   * is editing keeps it.
+   */
+  #resumeFocusTrap() {
+    if (!this.#isFocusTrapSuspended) return;
+
+    this.#isFocusTrapSuspended = false;
+    trapFocus(this.refs.panel, { preventFocus: true });
+  }
+
+  /**
+   * Installs the sidebar focus trap, so Tab cycles within the panel.
+   */
+  #trapFocus() {
+    trapFocus(this.refs.panel);
+    ThemeDrawer.#focusTrapOwner = this;
+    this.#isFocusTrapSuspended = false;
+  }
+
+  /**
+   * Removes the sidebar focus trap, including one that a press on the page lifted.
+   */
+  #releaseFocusTrap() {
+    removeTrapFocus();
+    ThemeDrawer.#focusTrapOwner = null;
+    this.#isFocusTrapSuspended = false;
+  }
+
+  /**
+   * A press or click in the panel, in another open modal dialog above the
+   * drawer, or on the drawer's own trigger (which toggles the drawer itself) is
+   * not outside.
+   *
+   * @param {EventTarget[]} path - The composed path of the press or click.
+   * @returns {boolean} Whether the path lands on page content outside the drawer.
+   */
+  #isOutsidePath(path) {
+    const { panel } = this.refs;
+    const trigger = `[aria-controls="${this.id}"]`;
+    let hasElement = false;
+
+    for (const node of path) {
+      if (!(node instanceof Element)) continue;
+      if (node === panel || node.matches('dialog:modal') || node.matches(trigger)) return false;
+
+      hasElement = true;
+    }
+
+    return hasElement;
+  }
+
+  /**
+   * Listens in the capture phase, so that page components that stop a click
+   * from propagating still close the drawer.
+   */
+  #addOutsideClickListeners() {
+    document.addEventListener('pointerdown', this.#onDocumentPointerDown, true);
+    document.addEventListener('pointercancel', this.#onDocumentPointerCancel, true);
+    document.addEventListener('pointerup', this.#onDocumentPointerUp, true);
+    document.addEventListener('click', this.#onDocumentClick, true);
+    document.addEventListener('keydown', this.#onDocumentKeyDown, true);
+  }
 
   /**
    * Closes the drawer when the browser closes the panel itself, e.g. on a close
@@ -158,7 +347,7 @@ export class ThemeDrawer extends Component {
     // Close the current dialog mode and immediately reopen in the new mode.
     // No animation — the drawer stays visually in place.
     panel.close();
-    removeTrapFocus();
+    this.#releaseFocusTrap();
 
     if (this.#modalQuery.matches) {
       lockScroll(panel);
@@ -166,7 +355,7 @@ export class ThemeDrawer extends Component {
     } else {
       unlockScroll(panel);
       panel.show();
-      trapFocus(panel);
+      this.#trapFocus();
     }
 
     if (nestedDialog?.open) {
@@ -180,6 +369,7 @@ export class ThemeDrawer extends Component {
     // addEventListener deduplicates identical listeners, so this is safe
     // even if they were already registered.
     document.addEventListener('keydown', this.#onKeyDown);
+    this.#addOutsideClickListeners();
     panel.addEventListener('click', this.#onBackdropClick);
     panel.addEventListener('close', this.#onNativeClose);
   };
@@ -236,7 +426,7 @@ export class ThemeDrawer extends Component {
       panel.showModal();
     } else {
       panel.show();
-      trapFocus(panel);
+      this.#trapFocus();
     }
 
     this.#focusInitialElement();
@@ -247,6 +437,7 @@ export class ThemeDrawer extends Component {
     this.dispatchEvent(new DrawerOpenEvent());
 
     document.addEventListener('keydown', this.#onKeyDown);
+    this.#addOutsideClickListeners();
     panel.addEventListener('click', this.#onBackdropClick);
     panel.addEventListener('close', this.#onNativeClose);
   }
@@ -287,6 +478,12 @@ export class ThemeDrawer extends Component {
     const { panel } = this.refs;
 
     document.removeEventListener('keydown', this.#onKeyDown);
+    document.removeEventListener('pointerdown', this.#onDocumentPointerDown, true);
+    document.removeEventListener('pointercancel', this.#onDocumentPointerCancel, true);
+    document.removeEventListener('pointerup', this.#onDocumentPointerUp, true);
+    document.removeEventListener('click', this.#onDocumentClick, true);
+    document.removeEventListener('keydown', this.#onDocumentKeyDown, true);
+    this.#isOutsidePress = false;
     panel.removeEventListener('click', this.#onBackdropClick);
     panel.removeEventListener('close', this.#onNativeClose);
   }
@@ -321,14 +518,17 @@ export class ThemeDrawer extends Component {
 
   /**
    * Slides the drawer out, waits for the animation, then closes the dialog.
+   *
+   * @param {object} [options]
+   * @param {boolean} [options.outsideClick] - The shopper clicked the page outside the panel.
    */
-  async #closeDialog() {
+  async #closeDialog({ outsideClick = false } = {}) {
     if (!this.isOpen) return;
     if (this.#isClosing) return;
     this.#isClosing = true;
 
     this.#removeEventListeners();
-    removeTrapFocus();
+    this.#releaseFocusTrap();
 
     const { panel } = this.refs;
 
@@ -363,21 +563,33 @@ export class ThemeDrawer extends Component {
 
     const trigger = this.#previouslyFocused;
     this.#previouslyFocused = null;
+    // After an outside click, focus stays on the page element that the shopper
+    // clicked. It goes back to the trigger only when it was lost with the panel.
+    const { activeElement } = document;
+    const keepFocus =
+      outsideClick &&
+      activeElement instanceof HTMLElement &&
+      activeElement !== document.body &&
+      !panel.contains(activeElement);
     // A Section Rendering API morph between open and close can replace the
     // trigger node. The JS reference stays valid but the element is detached
     // from the live DOM — and .focus() on a detached node is a silent no-op,
     // so we explicitly check and fall back to a fresh query.
-    // preventScroll on a modal close only: the captured offset is re-applied below,
-    // so the trigger is back on screen by construction. A sidebar close locks no
-    // scroll and restores no offset, and the shopper can scroll while it is open —
-    // there the browser should still bring the restored focus target into view
-    // rather than leaving keyboard focus off screen.
-    if (trigger && document.contains(trigger)) {
-      trigger.focus({ preventScroll: closingAsModal });
-    } else {
-      /** @type {HTMLElement | null} */ (document.querySelector(`[aria-controls="${this.id}"]`))?.focus({
-        preventScroll: closingAsModal,
-      });
+    // preventScroll on a modal close: the captured offset is re-applied below,
+    // so the trigger is back on screen by construction. Also on an outside click,
+    // where the shopper points at the page and a jump to the trigger would move it.
+    // Any other sidebar close locks no scroll and restores no offset, and the
+    // shopper can scroll while it is open — there the browser should still bring
+    // the restored focus target into view rather than leaving keyboard focus off screen.
+    const preventScroll = closingAsModal || outsideClick;
+    if (!keepFocus) {
+      if (trigger && document.contains(trigger)) {
+        trigger.focus({ preventScroll });
+      } else {
+        /** @type {HTMLElement | null} */ (document.querySelector(`[aria-controls="${this.id}"]`))?.focus({
+          preventScroll,
+        });
+      }
     }
 
     if (scrollTopWhileLocked != null && getScrollTop() !== scrollTopWhileLocked) {
@@ -450,4 +662,21 @@ export class DrawerCloseEvent extends CustomEvent {
   }
 
   static eventName = 'theme-drawer:close';
+}
+
+/**
+ * Dispatched on a `close-on-outside-click` drawer before a click outside its
+ * panel closes it. Call `preventDefault()` to keep the drawer open.
+ *
+ * @extends {CustomEvent<{ path: EventTarget[] }>}
+ */
+export class DrawerOutsideClickEvent extends CustomEvent {
+  /**
+   * @param {EventTarget[]} path - The composed path of the click, from its target up to the window.
+   */
+  constructor(path) {
+    super(DrawerOutsideClickEvent.eventName, { bubbles: true, cancelable: true, detail: { path } });
+  }
+
+  static eventName = 'theme-drawer:outside-click';
 }

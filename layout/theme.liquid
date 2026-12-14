@@ -157,6 +157,15 @@
 
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
+      {% render 'quick-add-form' %}
     {% endif %}
+    {%- render 'add-to-cart-button-styles' -%}
+    <template id="CheckmarkBurst">
+      <span class="add-to-cart__added">
+        <span class="svg-wrapper add-to-cart__added-icon">
+          {{- 'icon-checkmark-burst.svg' | inline_asset_content -}}
+        </span>
+      </span>
+    </template>
   </body>
 </html>

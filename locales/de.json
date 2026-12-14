@@ -281,7 +281,7 @@
     "view_cart": "Warenkorb ansehen",
     "your_cart": "Dein Warenkorb",
     "items_added_to_cart": {
-      "one": "1 Artikel zum Warenkorb hinzugefügt",
+      "one": "{{ count }} Artikel zum Warenkorb hinzugefügt",
       "other": "{{ count }} Artikel zum Warenkorb hinzugefügt"
     },
     "quick_order_list": "Schnellbestellliste",
@@ -303,7 +303,8 @@
     "in_store_available": "Im Geschäft vorrätig",
     "in_store_also_available": "Auch im Geschäft erhältlich – du kannst diesen Artikel hier vor Ort kaufen.",
     "in_store_only": "Kauf vor Ort in diesem Geschäft möglich. Eine Abholung wird hier nicht angeboten.",
-    "in_store_available_at_html": "Vorrätig in <b>{{ location }}</b>"
+    "in_store_available_at_html": "Vorrätig in <b>{{ location }}</b>",
+    "items_added_to_cart_single": "1 Artikel zum Warenkorb hinzugefügt"
   },
   "gift_cards": {
     "issued": {

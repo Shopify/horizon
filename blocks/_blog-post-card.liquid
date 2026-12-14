@@ -101,6 +101,30 @@
     flex-basis: 70%;
   }
 
+  /**
+   * Image rules for the _blog-post-image block. The card owns them because stylesheet subsetting
+   * only loads the styles of rendered files: a page whose first cards have no image would otherwise
+   * lack these rules when infinite scroll appends cards that have one.
+   */
+  .blog-post-card__image {
+    width: 100%;
+    object-fit: cover;
+    object-position: center center;
+    height: calc(var(--blog-post-card-img-height) * var(--blog-post-card-scale));
+  }
+
+  .blog-post-card__image--small {
+    --blog-post-card-img-height: 280px;
+  }
+
+  .blog-post-card__image--medium {
+    --blog-post-card-img-height: 340px;
+  }
+
+  .blog-post-card__image--large {
+    --blog-post-card-img-height: 400px;
+  }
+
   .blog-post-card--horizontal .blog-post-card__content {
     flex-basis: 30%;
     flex-grow: 1;

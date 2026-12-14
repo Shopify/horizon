@@ -357,6 +357,15 @@
     }
   }
 
+  /* Browsers without native popovers get a `:popover-open` class from the polyfill instead of
+     the pseudo-class. Keep this rule separate from the native rule below, because those
+     browsers drop any selector list that includes :popover-open, and keep their
+     declarations identical */
+  .cart-disclosure-tooltip__popover.\:popover-open {
+    opacity: 1;
+    translate: 0 0;
+  }
+
   .cart-disclosure-tooltip__popover:popover-open {
     opacity: 1;
     translate: 0 0;

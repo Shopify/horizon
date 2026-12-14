@@ -309,7 +309,7 @@
       "few": "Proizvodi: {{ count }}"
     },
     "items_added_to_cart": {
-      "one": "1 stavka je dodata u korpu",
+      "one": "{{ count }} stavka je dodata u korpu",
       "other": "Broj stavki dodatih u korpu: {{ count }}",
       "few": "Broj stavki dodatih u korpu: {{ count }}"
     },
@@ -330,7 +330,8 @@
     "in_store_available": "Na zalihama u prodavnici",
     "in_store_also_available": "Prodaje se i u prodavnici – ovo možete da kupite ovde lično",
     "in_store_only": "Kupite lično u ovoj prodavnici. Preuzimanje ovde nije u ponudi.",
-    "in_store_available_at_html": "Na zalihama na lokaciji <b>{{ location }}</b>"
+    "in_store_available_at_html": "Na zalihama na lokaciji <b>{{ location }}</b>",
+    "items_added_to_cart_single": "1 stavka je dodata u korpu"
   },
   "fields": {
     "separator": "do"

@@ -309,7 +309,7 @@
       "zero": "{{ count }} produkti"
     },
     "items_added_to_cart": {
-      "one": "Grozam pievienots 1 vienums",
+      "one": "Grozam pievienots {{ count }} vienums",
       "other": "Grozam pievienoti {{ count }} vienumi",
       "zero": "Grozam pievienoti {{ count }} vienumi"
     },
@@ -330,7 +330,8 @@
     "in_store_available": "Ir veikala krājumos",
     "in_store_also_available": "Tiek pārdots arī veikalā – vari to iegādāties šeit klātienē",
     "in_store_only": "Iegādājies klātienē šajā veikalā. Saņemšana šeit nav pieejama.",
-    "in_store_available_at_html": "Ir krājumos: <b>{{ location }}</b>"
+    "in_store_available_at_html": "Ir krājumos: <b>{{ location }}</b>",
+    "items_added_to_cart_single": "Grozam pievienots 1 vienums"
   },
   "fields": {
     "separator": "līdz"

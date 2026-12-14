@@ -285,7 +285,7 @@
     "view_cart": "Vizualizează coșul",
     "your_cart": "Coșul tău",
     "items_added_to_cart": {
-      "one": "1 articol a fost adăugat în coș",
+      "one": "{{ count }} articol adăugat în coș",
       "other": "{{ count }} articole au fost adăugate în coș",
       "few": "{{ count }} articole au fost adăugate în coș"
     },
@@ -309,7 +309,8 @@
     "in_store_available_at_html": "În stoc la <b>{{ location }}</b>",
     "in_store_available": "În stoc în magazin",
     "in_store_only": "Cumpărați personal din acest magazin. Ridicarea nu este disponibilă aici.",
-    "in_store_also_available": "Disponibil și în magazin — îl puteți cumpăra personal de aici"
+    "in_store_also_available": "Disponibil și în magazin — îl puteți cumpăra personal de aici",
+    "items_added_to_cart_single": "1 articol a fost adăugat în coș"
   },
   "gift_cards": {
     "issued": {

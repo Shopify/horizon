@@ -49,16 +49,19 @@
     padding-inline-end: var(--safe-area-inset-left);
   }
 
-  .theme-drawer__dialog--opening {
-    animation: drawer-slide-in var(--animation-speed) var(--animation-timing-fade-in);
-  }
+  /* Drawers slide in and out only when the shopper allows motion; otherwise they appear and disappear in place */
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-drawer__dialog--opening {
+      animation: drawer-slide-in var(--animation-speed) var(--animation-timing-fade-in);
+    }
 
-  .theme-drawer__dialog--opening-inline-start {
-    animation: drawer-slide-in-inline-start var(--animation-speed) var(--animation-timing-fade-in);
-  }
+    .theme-drawer__dialog--opening-inline-start {
+      animation: drawer-slide-in-inline-start var(--animation-speed) var(--animation-timing-fade-in);
+    }
 
-  .theme-drawer__dialog--closing {
-    animation: drawer-slide-out var(--animation-speed) var(--animation-timing-fade-out) forwards;
+    .theme-drawer__dialog--closing {
+      animation: drawer-slide-out var(--animation-speed) var(--animation-timing-fade-out) forwards;
+    }
   }
 
   .theme-drawer__dialog-instant {

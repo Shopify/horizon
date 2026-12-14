@@ -603,15 +603,16 @@ export type StringToGidInput<T> = T extends string ? string | number : T;
  * Distributive over unions, so nullable types (e.g. `T | null`) are handled
  * automatically without special casing.
  */
-export type WithGidInput<T> = T extends Promise<infer R>
-  ? Promise<WithGidInput<R>>
-  : T extends (infer U)[]
-  ? WithGidInput<U>[]
-  : T extends Record<string, any>
-  ? {
-      [K in keyof T]: K extends 'id' | 'merchandiseId' ? StringToGidInput<T[K]> : WithGidInput<T[K]>;
-    }
-  : T;
+export type WithGidInput<T> =
+  T extends Promise<infer R>
+    ? Promise<WithGidInput<R>>
+    : T extends (infer U)[]
+      ? WithGidInput<U>[]
+      : T extends Record<string, any>
+        ? {
+            [K in keyof T]: K extends 'id' | 'merchandiseId' ? StringToGidInput<T[K]> : WithGidInput<T[K]>;
+          }
+        : T;
 /** Raw cart line item from the AJAX API response. */
 export interface CartAjaxLine {
   /** AJAX line keys are opaque identifiers; preserve them when available. */
@@ -734,7 +735,7 @@ export declare class CartErrorEvent extends ShopifyStandardEvent {
   constructor(payload: CartErrorPayload);
 }
 declare class CartLinesUpdateEventImpl<
-  TAction extends CartLinesUpdatePayload['action'] = CartLinesUpdatePayload['action']
+  TAction extends CartLinesUpdatePayload['action'] = CartLinesUpdatePayload['action'],
 > extends ShopifyStandardEvent {
   static readonly eventName: 'shopify:cart:lines-update';
   static createPromise: () => {

@@ -18,8 +18,10 @@ function getFocusableElements(container) {
 /**
  * Trap focus within the given container.
  * @param {HTMLElement} container - The container to trap focus within.
+ * @param {object} [options]
+ * @param {boolean} [options.preventFocus=false] - Install the trap without moving focus to the container.
  */
-export function trapFocus(container) {
+export function trapFocus(container, { preventFocus = false } = {}) {
   // Clean up any previously set traps.
   removeTrapFocus();
 
@@ -69,7 +71,7 @@ export function trapFocus(container) {
   document.addEventListener('focusin', trapFocusHandlers.focusin, true);
 
   // Finally, put focus where you want it.
-  container.focus();
+  if (!preventFocus) container.focus();
 }
 
 /**

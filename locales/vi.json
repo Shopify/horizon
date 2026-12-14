@@ -280,7 +280,7 @@
     "view_cart": "Xem giỏ hàng",
     "your_cart": "Giỏ hàng của bạn",
     "items_added_to_cart": {
-      "one": "Đã thêm 1 mặt hàng vào giỏ hàng",
+      "one": "Đã thêm {{ count }} mặt hàng vào giỏ hàng",
       "other": "Đã thêm {{ count }} mặt hàng vào giỏ hàng"
     },
     "item_count_cutoff": "Hơn {{ count }} mặt hàng",
@@ -303,7 +303,8 @@
     "in_store_available": "Còn hàng tại cửa hàng",
     "in_store_also_available": "Cũng có bán tại cửa hàng – bạn có thể mua trực tiếp tại đây",
     "in_store_only": "Mua trực tiếp tại cửa hàng này. Không hỗ trợ lấy hàng tại đây.",
-    "in_store_available_at_html": "Còn hàng tại <b>{{ location }}</b>"
+    "in_store_available_at_html": "Còn hàng tại <b>{{ location }}</b>",
+    "items_added_to_cart_single": "Đã thêm 1 mặt hàng vào giỏ hàng"
   },
   "gift_cards": {
     "issued": {

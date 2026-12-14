@@ -408,6 +408,12 @@
       {% if block_settings.extend_media %}
         media-gallery--extend
       {% endif %}
+      {% if block_settings['padding-inline-start'] == 0 %}
+        media-gallery--no-padding-inline-start
+      {% endif %}
+      {% if block_settings['padding-inline-end'] == 0 %}
+        media-gallery--no-padding-inline-end
+      {% endif %}
       {% if constrain_with_bottom_thumbnails %}
         media-gallery--constrain-with-thumbnails
       {% endif %}

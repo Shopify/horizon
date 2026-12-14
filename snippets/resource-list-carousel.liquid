@@ -89,6 +89,28 @@
     }
   }
 
+  /*
+   * The section background already paints behind the carousel. Repainting it on the container would cover
+   * whatever lies between the two layers, such as the hero's blurred reflection. The child combinator leaves
+   * nested slideshows, such as product card galleries, on their own background.
+   */
+  .resource-list__carousel > slideshow-container {
+    background-color: transparent;
+  }
+
+  /*
+   * Backdrop for the difference-blended arrows. Where container-type still makes the container a stacking
+   * context (Safari before 18.4), they blend only with what the container paints. Elsewhere this layer joins
+   * the section background layer, under the reflection.
+   */
+  .resource-list__carousel > slideshow-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--layer-section-background);
+    background-color: var(--color-background);
+  }
+
   .resource-list__carousel > slideshow-container > slideshow-slides {
     gap: var(--resource-list-column-gap);
     cursor: default;

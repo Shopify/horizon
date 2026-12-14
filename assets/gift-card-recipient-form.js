@@ -29,8 +29,6 @@ class GiftCardRecipientForm extends Component {
     RECIPIENT: 'recipient_form', // Send to recipient's email with form
   };
 
-  #currentMode = GiftCardRecipientForm.DeliveryMode.SELF;
-
   // Store bound event handlers for cleanup
   /** @type {(() => void) | null} */
   #updateCharacterCountBound = null;
@@ -105,6 +103,17 @@ class GiftCardRecipientForm extends Component {
   }
 
   /**
+   * The delivery mode the form currently shows, which is the only record of the active mode.
+   * A section re-render can morph this element back to its server markup, which shows self delivery,
+   * without reconnecting it, so a mode cached on the element would go stale.
+   * @returns {string}
+   */
+  get #shownMode() {
+    const { DeliveryMode } = GiftCardRecipientForm;
+    return this.refs.recipientFields.hidden ? DeliveryMode.SELF : DeliveryMode.RECIPIENT;
+  }
+
+  /**
    * Handle toggle between my email and recipient email
    * @param {string} mode - Delivery mode (either 'self' or 'recipient_form')
    * @param {Event} _event - Change event (unused)
@@ -119,20 +128,20 @@ class GiftCardRecipientForm extends Component {
       );
     }
 
-    if (this.#currentMode === mode) return;
-    this.#currentMode = mode;
+    if (this.#shownMode === mode) return;
 
-    this.#updateFormState();
+    this.#updateFormState(mode);
   }
 
   /**
-   * Update form state based on current mode
+   * Show the fields and set the field state for a delivery mode
+   * @param {string} mode - Delivery mode (either 'self' or 'recipient_form')
    */
-  #updateFormState() {
+  #updateFormState(mode) {
     const { DeliveryMode } = GiftCardRecipientForm;
-    const isRecipientMode = this.#currentMode === DeliveryMode.RECIPIENT;
+    const isRecipientMode = mode === DeliveryMode.RECIPIENT;
 
-    this.#updateButtonStates(this.#currentMode);
+    this.#updateButtonStates(mode);
 
     this.refs.recipientFields.hidden = !isRecipientMode;
 
@@ -163,7 +172,7 @@ class GiftCardRecipientForm extends Component {
     this.dispatchEvent(
       new CustomEvent('recipient:toggle', {
         detail: {
-          mode: this.#currentMode,
+          mode,
           recipientFormVisible: isRecipientMode,
         },
         bubbles: true,

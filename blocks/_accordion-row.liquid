@@ -1,4 +1,10 @@
-{% assign block_settings = block.settings %}
+{% liquid
+  assign block_settings = block.settings
+  assign icon_class = 'details__icon'
+  if block_settings.heading == blank
+    assign icon_class = 'details__icon details__icon--no-heading'
+  endif
+%}
 
 {% capture accordion_row_children %}
   <details
@@ -14,9 +20,11 @@
         icon: block_settings.icon,
         image_upload: block_settings.image_upload,
         width: block_settings.width,
-        class_name: 'details__icon'
+        class_name: icon_class
       %}
-      {{ block_settings.heading }}
+      {%- if block_settings.heading != blank -%}
+        <span class="details__heading">{{ block_settings.heading }}</span>
+      {%- endif -%}
       <span class="svg-wrapper icon-caret icon-animated">
         {{- 'icon-caret.svg' | inline_asset_content -}}
       </span>

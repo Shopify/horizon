@@ -60,13 +60,19 @@
           </div>
         </div>
         {% if hotspot_product != blank %}
-          {% if hotspot_product.available %}
-            {% render 'quick-add', product: hotspot_product, section_id: section.id, block: block %}
-          {% else %}
+          {% unless hotspot_product.available %}
             <div class="hotspot-dialog__sold-out-badge">
               {{ 'content.product_badge_sold_out' | t }}
             </div>
-          {% endif %}
+          {% endunless %}
+          {% # A tap on mobile and touch devices opens the product in the quick add modal through this component, also when it is sold out. %}
+          <div
+            {% unless hotspot_product.available %}
+              hidden
+            {% endunless %}
+          >
+            {% render 'quick-add', product: hotspot_product, section_id: section.id, block: block %}
+          </div>
         {% endif %}
       </div>
     </div>

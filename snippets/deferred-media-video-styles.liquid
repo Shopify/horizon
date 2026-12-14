@@ -118,8 +118,8 @@
     }
   }
 
-  deferred-media[class] :is(.deferred-media__poster-button img, .deferred-media__poster-button ~ video) {
-    /* only apply this on the video block not product media */
+  /* Video block only (it passes `size-style`); product media videos follow the gallery's media fit setting */
+  deferred-media.size-style :is(.deferred-media__poster-button img, .deferred-media__poster-button ~ video) {
     object-fit: cover;
     height: 100%;
     aspect-ratio: var(--size-style-aspect-ratio, auto);

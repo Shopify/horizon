@@ -3,6 +3,7 @@
   @param {string} [class] - The class that is applied on the overflow-list element.
   @param {string} [attributes] - The attributes that are applied on the overflow-list element.
   @param {number} [minimum-items] - The minimum number of items to show in the overflow list.
+  @param {boolean} [more-shows-count] - Set when the more slot renders the overflow count (e.g. a "+N" counter from `--overflow-count`), so the list re-measures with the count it will show.
   @param {string} [ref] - The ref that is set on the overflow-list element.
   @param {string} [data-testid] - The data-testid attribute that is set on the overflow-list element.
   @param {string} [more-attributes] - The attributes that are applied on the more button slot.
@@ -18,6 +19,9 @@
   {% endif %}
   {% if minimum-items %}
     minimum-items="{{ minimum-items }}"
+  {% endif %}
+  {% if more-shows-count %}
+    more-shows-count
   {% endif %}
   {% if data-testid %}
     data-testid="{{ data-testid }}"

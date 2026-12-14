@@ -303,7 +303,7 @@
       "other": "{{ count }} પ્રોડક્ટ"
     },
     "items_added_to_cart": {
-      "one": "કાર્ટમાં 1 આઇટમ ઉમેરી",
+      "one": "{{ count }} આઇટમ કાર્ટમાં ઉમેરાઈ",
       "other": "કાર્ટમાં {{ count }} આઇટમ ઉમેરી"
     },
     "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "ડ્યૂટી અને કર શામેલ છે. ડિસ્કાઉન્ટ, ફી અને <a href=\"{{ link }}\">શિપિંગ</a>ની ગણતરી ચેકઆઉટ વખતે કરવામાં આવે છે.",
@@ -323,7 +323,8 @@
     "in_store_available": "સ્ટોરમાં સ્ટૉકમાં છે",
     "in_store_also_available": "સ્ટોરમાં પણ વેચાય છે - તમે આને અહીં રૂબરૂ ખરીદી શકો છો",
     "in_store_only": "આ સ્ટોર પર રૂબરૂ ખરીદી કરો. અહીં પિકઅપ ઉપલબ્ધ નથી.",
-    "in_store_available_at_html": "<b>{{ location }}</b> પર સ્ટૉકમાં છે"
+    "in_store_available_at_html": "<b>{{ location }}</b> પર સ્ટૉકમાં છે",
+    "items_added_to_cart_single": "કાર્ટમાં 1 આઇટમ ઉમેરી"
   },
   "fields": {
     "separator": "થી"

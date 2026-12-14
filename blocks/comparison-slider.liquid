@@ -292,7 +292,9 @@
     content: '';
     position: absolute;
     pointer-events: none;
-    transition: left var(--transition-duration, 0s) ease-in-out, top var(--transition-duration, 0s) ease-in-out;
+    transition:
+      left var(--transition-duration, 0s) ease-in-out,
+      top var(--transition-duration, 0s) ease-in-out;
     z-index: var(--layer-raised);
   }
 
@@ -334,7 +336,9 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 0 12px 0 rgb(0 0 0 / 0.1);
-    transition: left var(--transition-duration, 0s) ease-in-out, top var(--transition-duration, 0s) ease-in-out,
+    transition:
+      left var(--transition-duration, 0s) ease-in-out,
+      top var(--transition-duration, 0s) ease-in-out,
       gap 0.2s ease-in-out;
     gap: var(--gap-sm);
     padding: var(--padding-xs);

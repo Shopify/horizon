@@ -895,7 +895,7 @@
 
     /* Inline-start-anchored drawer spans the full physical viewport (viewport-fit=cover); keep its
        content clear of the status bar, side notch, and home indicator. Subtract the
-       designed menu gutter so link text aligns with the page / hamburger, not inset twice. */
+       designed menu gutter so link text aligns with the page, not inset twice. */
     padding-block: var(--safe-area-inset-top) var(--safe-area-inset-bottom);
     padding-inline: max(0px, calc(var(--safe-area-inset-left) - var(--drawer-padding))) 0;
     background-color: var(--color-background);
@@ -939,7 +939,9 @@
 
   .menu-drawer,
   details[open] > .menu-drawer__submenu {
-    transition: transform var(--drawer-animation-speed) ease, visibility var(--drawer-animation-speed) ease,
+    transition:
+      transform var(--drawer-animation-speed) ease,
+      visibility var(--drawer-animation-speed) ease,
       opacity var(--drawer-animation-speed) ease;
   }
 
@@ -1009,10 +1011,12 @@
   }
 
   .menu-drawer__menu--grid {
+    --menu-drawer-grid-gap: var(--padding-sm);
+
     display: grid;
     width: 100%;
     grid-template-columns: 1fr 1fr;
-    gap: var(--padding-sm);
+    gap: var(--menu-drawer-grid-gap);
     padding-inline-end: var(--menu-drawer-inline-padding);
     padding-block-start: var(--padding-xs);
   }
@@ -1200,27 +1204,32 @@
     object-fit: cover;
   }
 
-  /* Fix alignment for collection image mode links without images in drawer */
-
-  /* Target menu items in grids that have images */
+  /* In a collection image grid, a link without an image (a page, a search or a blog link)
+     falls back to a text link with no empty image box. It keeps the minimum touch target, with
+     its text at the bottom */
   .menu-drawer__menu--grid:has(.menu-drawer__link-image) .menu-drawer__menu-item:not(:has(> .menu-drawer__link-image)) {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: flex-start;
+    justify-content: flex-end;
     row-gap: var(--padding-3xs);
-    padding: 0;
+    min-height: var(--minimum-touch-target);
+    padding-block: var(--menu-drawer-grid-gap) 0;
+    padding-inline: 0;
   }
 
+  /* A text link row spans the whole grid and is as high as its link */
+  .menu-drawer__menu--grid:has(.menu-drawer__link-image) > .menu-drawer__list-item:not(:has(.menu-drawer__link-image)) {
+    grid-column: 1 / -1;
+    min-height: auto;
+  }
+
+  /* A text link row after another row moves up over the grid gap, which the link's top padding
+     replaces. Then the space above each text link is the same, below an image label or another
+     text link, and the touch targets do not overlap */
   .menu-drawer__menu--grid:has(.menu-drawer__link-image)
-    .menu-drawer__menu-item:not(:has(> .menu-drawer__link-image))::before {
-    content: '';
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background-color: var(--color-foreground-muted);
-    opacity: 0.1;
-    border-radius: var(--menu-image-border-radius);
+    > .menu-drawer__list-item:not(:has(.menu-drawer__link-image), :first-child) {
+    margin-block-start: calc(-1 * var(--menu-drawer-grid-gap));
   }
 
   .menu-drawer__close-button {

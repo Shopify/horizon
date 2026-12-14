@@ -286,7 +286,7 @@
     "view_cart": "Ver carrinho",
     "your_cart": "Seu carrinho",
     "items_added_to_cart": {
-      "one": "Foi adicionado 1 item ao carrinho",
+      "one": "{{ count }} item adicionado ao carrinho",
       "other": "{{ count }} itens adicionados ao carrinho",
       "many": "{{ count }} itens adicionados ao carrinho"
     },
@@ -309,7 +309,8 @@
     "in_store_available": "Em estoque na loja",
     "in_store_also_available": "Também vendido na loja — compre aqui pessoalmente",
     "in_store_only": "Compre pessoalmente nesta loja. A retirada não está disponível aqui.",
-    "in_store_available_at_html": "Em estoque em <b>{{ location }}</b>"
+    "in_store_available_at_html": "Em estoque em <b>{{ location }}</b>",
+    "items_added_to_cart_single": "Foi adicionado 1 item ao carrinho"
   },
   "gift_cards": {
     "issued": {

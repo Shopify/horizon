@@ -18,6 +18,43 @@
   }
 
   /*** Media border-radius feature ****/
+
+  /* Below 750px a grid gallery shows as a slideshow too, so the slideshow takes the radius at every width */
+  .product-information media-gallery slideshow-container {
+    border-radius: var(--media-radius, 0);
+    overflow: hidden;
+  }
+
+  /* Below 750px the media spans the screen width, so a side without gallery padding meets the screen edge
+     and keeps square corners, as extended media does on desktop */
+  @media screen and (max-width: 749px) {
+    .product-information .media-gallery--no-padding-inline-start slideshow-container {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+
+    .product-information .media-gallery--no-padding-inline-end slideshow-container {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    /* Hint pagination shows part of the next media beside the current one, so each media takes the radius */
+    .product-information .media-gallery--hint slideshow-slide {
+      border-radius: var(--media-radius, 0);
+    }
+
+    /* The first media starts at the inline start of the gallery and the last media ends at its inline end */
+    .product-information .media-gallery--no-padding-inline-start slideshow-slide:first-of-type {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+
+    .product-information .media-gallery--no-padding-inline-end slideshow-slide:last-of-type {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+
   @media screen and (min-width: 750px) {
     .media-gallery--carousel slideshow-container,
     .media-gallery--grid .product-media > * {

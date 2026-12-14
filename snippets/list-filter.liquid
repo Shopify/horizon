@@ -505,18 +505,25 @@
     font-weight: 500;
   }
 
-  .facets .checkbox .icon-checkmark {
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+  .facets .checkbox__label::before {
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
   }
 
-  .facets .checkbox:not(.checkbox--disabled):hover .icon-checkmark {
+  .facets .checkbox:not(.checkbox--disabled):hover .checkbox__label::before {
     border-color: rgb(var(--color-foreground-rgb) / var(--opacity-40-60));
     background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5));
   }
 
   /* Hover state for checked checkboxes - targeting via adjacent sibling */
-  .facets .checkbox:not(.checkbox--disabled):hover .checkbox__input:checked + .checkbox__label .icon-checkmark {
+  .facets .checkbox:not(.checkbox--disabled):hover .checkbox__input:checked + .checkbox__label::before {
     background-color: var(--color-foreground-subdued);
+
+    @media (forced-colors: active) {
+      background-color: canvastext;
+      border-color: canvastext;
+    }
   }
 
   .facets .checkbox:not(.checkbox--disabled) .checkbox__label-text {
@@ -527,7 +534,9 @@
   }
 
   .facets .checkbox .checkbox__label-text {
-    transition: color 0.2s ease, font-weight 0.2s ease;
+    transition:
+      color 0.2s ease,
+      font-weight 0.2s ease;
   }
 
   /* Pill style */
@@ -555,7 +564,8 @@
     color: rgb(var(--pill-label-color-rgb));
     background-color: rgb(var(--pill-label-background-color-rgb));
     cursor: pointer;
-    transition: color var(--animation-speed) var(--animation-easing),
+    transition:
+      color var(--animation-speed) var(--animation-easing),
       background-color var(--animation-speed) var(--animation-easing);
     outline-color: var(--pill-label-focus-outline-color);
 

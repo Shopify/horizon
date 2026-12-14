@@ -1,7 +1,14 @@
 import { Component } from '@theme/component';
 import { StandardEvents } from '@shopify/events';
-import { DrawerOpenEvent } from '@theme/theme-drawer';
+import { DrawerOpenEvent, DrawerOutsideClickEvent } from '@theme/theme-drawer';
 import { ThemeEvents } from '@theme/events';
+
+/**
+ * Controls whose click adds an item to the cart, or opens the quick-add dialog that adds one: Add to cart
+ * buttons, the sticky Add to cart bar's button and a product card's Choose button.
+ */
+const ADD_TO_CART_SELECTOR =
+  'add-to-cart-component, sticky-add-to-cart .sticky-add-to-cart__button, .quick-add__button--choose';
 
 /**
  * A custom element that manages cart drawer behavior within a `<theme-drawer>`.
@@ -11,7 +18,8 @@ import { ThemeEvents } from '@theme/events';
  * `view-event-trigger="dialog"` attribute (see `snippets/cart-items-component.liquid`).
  * Cart count announcements are owned by `<header-actions>`.
  * This component handles the remaining cart-specific concerns: auto-open on add-to-cart,
- * sticky summary layout, and the installments CTA close-on-click.
+ * keeping an auto-open drawer open for a click beside it that adds to the cart or starts a
+ * quick-add, sticky summary layout, and the installments CTA close-on-click.
  *
  * @extends {Component}
  */
@@ -33,6 +41,7 @@ class CartDrawerComponent extends Component {
     super.connectedCallback();
     document.addEventListener(StandardEvents.cartLinesUpdate, this.#handleCartLinesUpdate);
     this.#themeDrawer?.addEventListener(DrawerOpenEvent.eventName, this.#handleDrawerOpen);
+    this.#themeDrawer?.addEventListener(DrawerOutsideClickEvent.eventName, this.#handleDrawerOutsideClick);
     this.addEventListener(ThemeEvents.cartSectionRestored, this.#handleCartSectionRestored);
     this.addEventListener('click', this.#handleInstallmentsClick, true);
 
@@ -48,6 +57,7 @@ class CartDrawerComponent extends Component {
     super.disconnectedCallback();
     document.removeEventListener(StandardEvents.cartLinesUpdate, this.#handleCartLinesUpdate);
     this.#themeDrawer?.removeEventListener(DrawerOpenEvent.eventName, this.#handleDrawerOpen);
+    this.#themeDrawer?.removeEventListener(DrawerOutsideClickEvent.eventName, this.#handleDrawerOutsideClick);
     this.removeEventListener(ThemeEvents.cartSectionRestored, this.#handleCartSectionRestored);
     this.removeEventListener('click', this.#handleInstallmentsClick, true);
   }
@@ -68,6 +78,22 @@ class CartDrawerComponent extends Component {
   /** Handles the theme-drawer opening by updating its sticky state. */
   #handleDrawerOpen = () => {
     this.#updateStickyState();
+  };
+
+  /**
+   * Keeps an auto-open drawer open when the shopper clicks Add to cart, or a
+   * product card's Choose button, beside it. The add opens the drawer again, so
+   * closing it first would slide it out and back in; open, it updates in place.
+   * Without auto-open, the click closes the drawer as any other click outside it
+   * does.
+   *
+   * @param {DrawerOutsideClickEvent} event
+   */
+  #handleDrawerOutsideClick = (event) => {
+    if (!this.hasAttribute('auto-open')) return;
+
+    const addsToCart = event.detail.path.some((node) => node instanceof Element && node.matches(ADD_TO_CART_SELECTOR));
+    if (addsToCart) event.preventDefault();
   };
 
   /**

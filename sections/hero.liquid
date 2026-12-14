@@ -110,6 +110,16 @@
   if section.index == 1
     assign fetch_priority = 'high'
   endif
+
+  assign no_blocks_auto_height = false
+  if section.blocks.size == 0 and section.settings.section_height == 'auto'
+    assign no_blocks_auto_height = true
+  endif
+
+  assign blocks_auto_height = false
+  if section.blocks.size > 0 and section.settings.section_height == 'auto'
+    assign blocks_auto_height = true
+  endif
 %}
 
 {% capture media_slot_1 %}
@@ -163,7 +173,10 @@
   {%- endif -%}
 
   {%- if media_1 == 'video' -%}
-    <div class="{{ media_wrapper_desktop_class }}">
+    <div
+      class="{{ media_wrapper_desktop_class }}"
+      style="--hero-video-aspect-ratio: {{ section.settings.video_1.aspect_ratio | default: 'auto' }};"
+    >
       {{
         section.settings.video_1
         | video_tag:
@@ -199,7 +212,10 @@
     {%- endif -%}
 
     {%- if media_1_mobile == 'video' -%}
-      <div class="{{ media_wrapper_mobile_class }}">
+      <div
+        class="{{ media_wrapper_mobile_class }}"
+        style="--hero-video-aspect-ratio: {{ section.settings.video_1_mobile.aspect_ratio | default: 'auto' }};"
+      >
         {{
           section.settings.video_1_mobile
           | video_tag:
@@ -267,7 +283,10 @@
   {%- endif -%}
 
   {%- if media_2 == 'video' -%}
-    <div class="{{ media_wrapper_desktop_class }}">
+    <div
+      class="{{ media_wrapper_desktop_class }}"
+      style="--hero-video-aspect-ratio: {{ section.settings.video_2.aspect_ratio | default: 'auto' }};"
+    >
       {{
         section.settings.video_2
         | video_tag:
@@ -303,7 +322,10 @@
     {%- endif -%}
 
     {%- if media_2_mobile == 'video' -%}
-      <div class="{{ media_wrapper_mobile_class }}">
+      <div
+        class="{{ media_wrapper_mobile_class }}"
+        style="--hero-video-aspect-ratio: {{ section.settings.video_2_mobile.aspect_ratio | default: 'auto' }};"
+      >
         {{
           section.settings.video_2_mobile
           | video_tag:
@@ -459,7 +481,7 @@
 
 <div
   id="Hero-{{ section.id }}"
-  class="hero{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}{% if section.blocks.size == 0 and section.settings.section_height == 'auto' %} hero--no-blocks-auto-height{% endif %}{% if section.settings.stack_media_on_mobile %} hero--stack-mobile{% endif %}"
+  class="hero{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}{% if no_blocks_auto_height %} hero--no-blocks-auto-height{% endif %}{% if blocks_auto_height %} hero--blocks-auto-height{% endif %}{% if section.settings.stack_media_on_mobile %} hero--stack-mobile{% endif %}"
   style="
     --hero-border-style: {{ section.settings.border }};
     --hero-border-width: {{ section.settings.border_width }}px;
@@ -502,10 +524,13 @@
   {% comment %}
     Hardcoded to section--full-width bc the media has to be full width in all cases.
     hero__content-wrapper applies section_width.
+    With no blocks and Auto height, the media is in the flow and sets the height, so the container
+    opts out of the transparent header's first-section offset. The offset keeps content clear of the
+    header; applied to the media, it leaves a gap above the image behind the header.
   {% endcomment %}
 
   <div
-    class="hero__container spacing-style section section--full-width"
+    class="hero__container spacing-style section section--full-width{% if no_blocks_auto_height %} disable-section-top-offset{% endif %}"
     style="{% render 'spacing-style', settings: section.settings %}"
   >
     {%- if section.settings.link != blank -%}
@@ -623,6 +648,29 @@
       /* When there are no blocks and the height is auto, allow the image to appear. */
       position: relative;
     }
+  }
+
+  /* With blocks and Auto height, the media keeps its natural height and the blocks sit on top of it. The media and
+     the blocks share the first grid row, so the taller of the two sets the height. The negative margins let the media
+     cover the padding and the transparent header offset, as the media does at the other heights. */
+  .hero--blocks-auto-height {
+    .hero__media-grid {
+      position: relative;
+      grid-row: 1;
+      align-self: stretch;
+      margin-block: calc(-1 * (var(--padding-block-start) + var(--section-top-offset, 0px)))
+        calc(-1 * var(--padding-block-end));
+    }
+
+    .hero__content-wrapper {
+      grid-row: 1;
+    }
+  }
+
+  /* With Auto height, a video file gives its size only once it loads, so the video reserves its aspect ratio up front,
+     as an image does with its width and height. Without it, the Hero grows when the file loads. */
+  :is(.hero--no-blocks-auto-height, .hero--blocks-auto-height) video.hero__media {
+    aspect-ratio: var(--hero-video-aspect-ratio, auto);
   }
 
   .hero__media-wrapper {

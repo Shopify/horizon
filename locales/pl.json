@@ -290,7 +290,7 @@
     "view_cart": "Wyświetl koszyk",
     "your_cart": "Twój koszyk",
     "items_added_to_cart": {
-      "one": "Dodano 1 pozycję do koszyka",
+      "one": "Dodano {{ count }} pozycję do koszyka",
       "other": "Dodano {{ count }} pozycje(-i) do koszyka",
       "few": "Dodano {{ count }} pozycje(-i) do koszyka",
       "many": "Dodano {{ count }} pozycje(-i) do koszyka"
@@ -315,7 +315,8 @@
     "in_store_available": "Na stanie w sklepie",
     "in_store_also_available": "W sprzedaży również w sklepie — możesz to tutaj kupić osobiście",
     "in_store_only": "Kup osobiście w tym sklepie. Odbiór nie jest tutaj oferowany.",
-    "in_store_available_at_html": "Na stanie w lokalizacji <b>{{ location }}</b>"
+    "in_store_available_at_html": "Na stanie w lokalizacji <b>{{ location }}</b>",
+    "items_added_to_cart_single": "Dodano 1 pozycję do koszyka"
   },
   "gift_cards": {
     "issued": {

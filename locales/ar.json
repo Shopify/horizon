@@ -327,7 +327,7 @@
       "zero": "{{ count }} من المنتجات"
     },
     "items_added_to_cart": {
-      "one": "تمت إضافة عنصر واحد إلى سلة التسوق",
+      "one": "تمت إضافة {{ count }} قطعة إلى السلة",
       "other": "تمت إضافة {{ count }} من العناصر إلى سلة التسوق",
       "few": "تمت إضافة {{ count }} من العناصر إلى سلة التسوق",
       "many": "تمت إضافة {{ count }} من العناصر إلى سلة التسوق",
@@ -351,7 +351,8 @@
     "in_store_available": "متوفر في المتجر",
     "in_store_also_available": "يُباع أيضًا في المتجر — يمكنك الشراء من هنا شخصيًا",
     "in_store_only": "اشترِ شخصيًا من هذا المتجر. خدمة استلام الطلب غير متوفرة هنا.",
-    "in_store_available_at_html": "متوفر في <b>{{ location }}</b>"
+    "in_store_available_at_html": "متوفر في <b>{{ location }}</b>",
+    "items_added_to_cart_single": "تمت إضافة عنصر واحد إلى سلة التسوق"
   },
   "fields": {
     "separator": "إلى"

@@ -315,7 +315,7 @@
       "two": "{{ count }} מוצרים"
     },
     "items_added_to_cart": {
-      "one": "פריט 1 נוסף לסל",
+      "one": "{{ count }} פריט נוסף לסל",
       "other": "{{ count }} פריטים נוספו לסל",
       "many": "{{ count }} פריטים נוספו לסל",
       "two": "{{ count }} פריטים נוספו לסל"
@@ -337,7 +337,8 @@
     "in_store_available": "במלאי בחנות",
     "in_store_also_available": "נמכר גם בחנות — ניתן לרכוש כאן פיזית",
     "in_store_only": "ניתן לרכוש פיזית בחנות זו. אפשרות איסוף אינה זמינה כאן.",
-    "in_store_available_at_html": "במלאי ב-<b>{{ location }}</b>"
+    "in_store_available_at_html": "במלאי ב-<b>{{ location }}</b>",
+    "items_added_to_cart_single": "פריט 1 נוסף לסל"
   },
   "fields": {
     "separator": "עד"

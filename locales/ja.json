@@ -281,7 +281,7 @@
     "view_cart": "カートを見る",
     "your_cart": "あなたのカート",
     "items_added_to_cart": {
-      "one": "1個のアイテムがカートに追加されました",
+      "one": "{{ count }} 点のアイテムをカートに追加しました",
       "other": "{{ count }}個のアイテムがカートに追加されました"
     },
     "quick_order_list": "クイック注文リスト",
@@ -303,7 +303,8 @@
     "in_store_available": "ストアに在庫あり",
     "in_store_also_available": "ストアでも販売しています。店頭で直接ご購入いただけます。",
     "in_store_only": "こちらのストアで直接ご購入ください。ここでは受取をご利用いただけません。",
-    "in_store_available_at_html": "<b>{{ location }}</b>に在庫あり"
+    "in_store_available_at_html": "<b>{{ location }}</b>に在庫あり",
+    "items_added_to_cart_single": "1個のアイテムがカートに追加されました"
   },
   "gift_cards": {
     "issued": {

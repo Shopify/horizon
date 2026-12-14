@@ -446,9 +446,10 @@
     margin-inline: calc(-1 * var(--menu-horizontal-gap) / 2);
   }
 
-  /* The overflow list keeps the height it measured on its first reflow. Center the list so its
-     links stay on the row's center line when the row grows later, for example when the sticky
-     header shows a logo that is hidden on the home page. */
+  /* Each reflow sets the overflow list's height from its items, but a menu item is `height: 100%`
+     of the list, so the list measures its own height and keeps the one from its first reflow.
+     Center the list so its links stay on the row's center line when the row grows later, for
+     example when the sticky header shows a logo that is hidden on the home page. */
   .overflow-menu {
     display: flex;
     flex-direction: column;
@@ -683,9 +684,9 @@
     border-radius: var(--menu-image-border-radius);
   }
 
-  /* Fix alignment for collection image mode links without images */
-
-  /* Target only top-level links (direct children of column > div) in collection image mode */
+  /* In collection image mode, a top-level link without an image (a page, a search or a blog link)
+     falls back to a text link aligned with the top of the images, with no empty image box.
+     Consecutive links of this kind share one column and stack. */
   .mega-menu__grid:has(.mega-menu__link-image)
     .mega-menu__column
     > div
@@ -694,20 +695,6 @@
     flex-direction: column;
     padding-inline: 0;
     padding-block: var(--padding-sm) 0;
-  }
-
-  .mega-menu__grid:has(.mega-menu__link-image)
-    .mega-menu__column
-    > div
-    > .mega-menu__link:not(:has(.mega-menu__link-image))::before {
-    content: '';
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    margin-bottom: var(--padding-sm);
-    background-color: var(--color-foreground-muted);
-    opacity: 0.1;
-    border-radius: var(--menu-image-border-radius);
   }
 
   .mega-menu__grid {

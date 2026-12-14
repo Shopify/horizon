@@ -303,7 +303,7 @@
       "other": "{{ count }} پروڈکٹ"
     },
     "items_added_to_cart": {
-      "one": "کارٹ میں 1 آئٹم شامل کر دیا گیا",
+      "one": "{{ count }} آئٹم کارٹ میں شامل کر دیا گیا",
       "other": "کارٹ میں {{ count }} آئٹم شامل کر دیے گئے"
     },
     "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "محصولات اور ٹیکس شامل ہیں۔ رعایتوں، فیس اور <a href=\"{{ link }}\">شپنگ</a> کا حساب چیک آؤٹ پر لگایا جاتا ہے۔",
@@ -323,7 +323,8 @@
     "in_store_available": "اسٹور میں اسٹاک میں موجود",
     "in_store_also_available": "اسٹور میں بھی فروخت ہوتا ہے — آپ اسے یہاں خود آ کر خرید سکتے ہیں",
     "in_store_only": "اس اسٹور پر خود آ کر خریدیں۔ یہاں پک اپ کی سہولت دستیاب نہیں ہے۔",
-    "in_store_available_at_html": "<b>{{ location }}</b> پر اسٹاک میں موجود"
+    "in_store_available_at_html": "<b>{{ location }}</b> پر اسٹاک میں موجود",
+    "items_added_to_cart_single": "کارٹ میں 1 آئٹم شامل کر دیا گیا"
   },
   "fields": {
     "separator": "تا"

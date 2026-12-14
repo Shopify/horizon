@@ -303,7 +303,7 @@
       "other": "{{ count }} productes"
     },
     "items_added_to_cart": {
-      "one": "S'ha afegit 1 article al carretó",
+      "one": "{{ count }} article afegit al carretó",
       "other": "S'han afegit {{ count }} articles al carretó"
     },
     "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "Aranzels i impostos inclosos. Els descomptes, els càrrecs i l'<a href=\"{{ link }}\">enviament</a> es calculen en el moment del pagament.",
@@ -323,7 +323,8 @@
     "in_store_available": "En estoc a la botiga",
     "in_store_also_available": "També es ven a la botiga: ho pots comprar aquí en persona",
     "in_store_only": "Compra en persona en aquesta botiga. Aquí no s'ofereix l'opció de recollida.",
-    "in_store_available_at_html": "En estoc a <b>{{ location }}</b>"
+    "in_store_available_at_html": "En estoc a <b>{{ location }}</b>",
+    "items_added_to_cart_single": "S'ha afegit 1 article al carretó"
   },
   "fields": {
     "separator": "a"

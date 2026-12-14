@@ -22,6 +22,7 @@ export class OverflowMinimumEvent extends Event {
  * A custom element that wraps a list of items and moves them to an overflow slot when they don't fit.
  * This component is used in the header section and other areas.
  * @attr {string | null} minimum-items When set, the element enters a 'minimum-reached' state when visible items are at or below this number.
+ * @attr {boolean} more-shows-count Set when the "More" slot renders the overflow count (e.g. a "+N" counter), so its width depends on the count. The overflow is then re-measured with the count the slot will show.
  * @example
  * <overflow-list minimum-items="2">
  *   <!-- list items -->
@@ -110,7 +111,7 @@ export class OverflowList extends DeclarativeShadowElement {
     this.addEventListener(
       'reflow',
       /** @param {CustomEvent<{lastVisibleElement?: HTMLElement}>} event */ (event) => {
-        this.#reflowItems(0, event.detail.lastVisibleElement);
+        this.#reflowItems(0, event.detail?.lastVisibleElement);
       }
     );
 
@@ -132,8 +133,7 @@ export class OverflowList extends DeclarativeShadowElement {
   }
 
   disconnectedCallback() {
-    this.#resizeObserver.disconnect();
-    this.#mutationObserver.disconnect();
+    this.#unobserveChanges();
     this.#intersectionObserver.disconnect();
   }
 
@@ -181,7 +181,7 @@ export class OverflowList extends DeclarativeShadowElement {
   };
 
   /**
-   * @type {ResizeObserverCallback & MutationCallback}
+   * Schedules one reflow for the changes of a frame.
    */
   #handleChange = () => {
     if (this.#scheduled) return;
@@ -253,10 +253,16 @@ export class OverflowList extends DeclarativeShadowElement {
 
   /**
    * Reflow items based on available space within the list.
+   *
+   * A disabled list shows every item and keeps its observers disconnected, so it does not reflow. A reflow that was
+   * queued before `showAll()` can still run after it, and the "More" slot of a disabled list is `display: none`:
+   * measured against its empty box, every item would count as overflowing and move to the hidden overflow slot.
    * @param {number} [listHeight] Initial height of the list
    * @param {HTMLElement | null} [lastVisibleElement] Optional element to place in last visible position
    */
   #reflowItems = (listHeight = 0, lastVisibleElement = null) => {
+    if (this.getAttribute('disabled') === 'true') return;
+
     const { defaultSlot, overflowSlot, moreSlot, list, placeholder } = this.#refs;
 
     this.#unobserveChanges();
@@ -272,13 +278,6 @@ export class OverflowList extends DeclarativeShadowElement {
       return;
     }
 
-    /** @type {Element[]} */
-    let visibleElements = [];
-    /** @type {Element[]} */
-    let overflowingElements = [];
-    let placeholderWidth = 0;
-    let hasOverflow = false;
-
     if (listHeight > 0) {
       list.style.setProperty('height', `${listHeight}px`);
     }
@@ -293,22 +292,16 @@ export class OverflowList extends DeclarativeShadowElement {
 
     lastVisibleElement?.style.setProperty('order', '-1');
 
-    const moreSlotRect = moreSlot.getBoundingClientRect();
+    const { visibleElements, overflowingElements, placeholderWidth, rowHeight } = this.hasAttribute('more-shows-count')
+      ? this.#measureSettledOverflow(elements, moreSlot)
+      : this.#measureOverflow(elements, moreSlot);
+    const hasOverflow = overflowingElements.length > 0;
 
-    elements.forEach((element) => {
-      const elementRect = element.getBoundingClientRect();
-
-      if (elementRect.top > moreSlotRect.top) {
-        if (!overflowingElements.length) {
-          placeholderWidth = elementRect.width;
-        }
-
-        hasOverflow = true;
-        overflowingElements.push(element);
-      } else {
-        visibleElements.push(element);
-      }
-    });
+    // Keep the list one row tall at the items' current height. The items can change size after the first reflow, for
+    // example when a media query resizes the swatches, and the height of an earlier layout would clip or pad them.
+    if (rowHeight > 0) {
+      list.style.setProperty('height', `${rowHeight}px`);
+    }
 
     if (hasOverflow) {
       moreSlot.style.removeProperty('order');
@@ -323,8 +316,7 @@ export class OverflowList extends DeclarativeShadowElement {
       }
     }
 
-    list.style.setProperty('counter-reset', `overflow-count ${overflowingElements.length}`);
-    this.style.setProperty('--overflow-count', `${overflowingElements.length}`);
+    this.#setOverflowCount(overflowingElements.length);
 
     // Adjust the "More" button visibility.
     moreSlot.hidden = !hasOverflow;
@@ -343,14 +335,112 @@ export class OverflowList extends DeclarativeShadowElement {
     this.#observeChanges();
   };
 
+  /**
+   * Measure the overflow with the "More" slot showing the count it will end up showing. Only for lists whose "More"
+   * slot renders the count: every extra pass forces another layout of the list and everything in it.
+   *
+   * The "More" slot's width depends on the count being measured. Starting from the count a previous reflow left
+   * behind would make the result depend on how many reflows ran, so measure from zero, then re-measure with the
+   * resulting count until a measurement agrees with the count it was taken at.
+   *
+   * A wider count does not always mean a wider counter: digit widths and kerning vary ("+11" is narrower than
+   * "+10" in Arial), so the count can alternate instead of settling. Then keep the measurement with the most
+   * overflowing items: it leaves the most room on the row, and in a cycle between two counts the counter it ends
+   * up showing is the narrower one, so it still fits. A measurement with nothing overflowing ends the loop at
+   * once: every item fit beside the counter, so they still fit once the "More" slot is hidden.
+   * @param {Element[]} elements
+   * @param {HTMLSlotElement} moreSlot
+   * @returns {{visibleElements: Element[], overflowingElements: Element[], placeholderWidth: number, rowHeight: number}}
+   */
+  #measureSettledOverflow(elements, moreSlot) {
+    const maxPasses = 4;
+    let overflowCount = 0;
+    this.#setOverflowCount(overflowCount);
+    let measurement = this.#measureOverflow(elements, moreSlot);
+    let mostOverflow = measurement;
+    /** @type {Set<number>} */
+    const measuredCounts = new Set([overflowCount]);
+
+    while (measurement.overflowingElements.length > 0 && measurement.overflowingElements.length !== overflowCount) {
+      overflowCount = measurement.overflowingElements.length;
+      if (measuredCounts.has(overflowCount) || measuredCounts.size >= maxPasses) return mostOverflow;
+
+      measuredCounts.add(overflowCount);
+      this.#setOverflowCount(overflowCount);
+      measurement = this.#measureOverflow(elements, moreSlot);
+      if (measurement.overflowingElements.length > mostOverflow.overflowingElements.length) {
+        mostOverflow = measurement;
+      }
+    }
+
+    return measurement;
+  }
+
+  /**
+   * Split the items into those that fit on the first row next to the "More" slot and those that wrap below it.
+   * Expects every item in the default slot, the list wrapping, and the "More" slot ordered first.
+   *
+   * The list centers each item on its row. An item on the first row starts above the middle of the "More" slot,
+   * whatever the heights of the two, and an item that wrapped starts below the whole first row. The slot's top is
+   * no limit: the slot is as tall as the list, so an item that is shorter than the list starts below the slot's top
+   * on the first row too. The list keeps the height of an earlier reflow while it is measured, and that height can
+   * be larger than the items' height now.
+   * @param {Element[]} elements
+   * @param {HTMLSlotElement} moreSlot
+   * @returns {{visibleElements: Element[], overflowingElements: Element[], placeholderWidth: number, rowHeight: number}}
+   */
+  #measureOverflow(elements, moreSlot) {
+    /** @type {Element[]} */
+    const visibleElements = [];
+    /** @type {Element[]} */
+    const overflowingElements = [];
+    let placeholderWidth = 0;
+    let rowHeight = 0;
+
+    const moreSlotRect = moreSlot.getBoundingClientRect();
+    const firstRowMiddle = moreSlotRect.top + moreSlotRect.height / 2;
+
+    for (const element of elements) {
+      const elementRect = element.getBoundingClientRect();
+
+      if (elementRect.top > firstRowMiddle) {
+        if (!overflowingElements.length) {
+          placeholderWidth = elementRect.width;
+        }
+
+        overflowingElements.push(element);
+      } else {
+        visibleElements.push(element);
+        rowHeight = Math.max(rowHeight, elementRect.height);
+      }
+    }
+
+    return { visibleElements, overflowingElements, placeholderWidth, rowHeight };
+  }
+
+  /**
+   * Expose the overflow count to the list's CSS counter and to slotted content through `--overflow-count`.
+   * @param {number} count
+   */
+  #setOverflowCount(count) {
+    this.#refs.list.style.setProperty('counter-reset', `overflow-count ${count}`);
+    this.style.setProperty('--overflow-count', `${count}`);
+  }
+
   #observeChanges() {
     this.#resizeObserver.observe(this);
     this.#mutationObserver.observe(this, { childList: true });
+
+    // A web font can finish loading after a reflow measured the items with a fallback font. The list's size
+    // need not change with the items' widths, and when the font swaps in before the resize observer's first
+    // notification, which it ignores, nothing else reflows the list. Reflow when fonts finish loading.
+    document.fonts?.addEventListener('loadingdone', this.#handleChange);
   }
 
   #unobserveChanges() {
     this.#resizeObserver.disconnect();
     this.#mutationObserver.disconnect();
+    document.fonts?.removeEventListener('loadingdone', this.#handleChange);
   }
 
   /**

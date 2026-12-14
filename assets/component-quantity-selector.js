@@ -25,11 +25,39 @@ export class QuantitySelectorComponent extends Component {
   serverDisabledPlus = false;
   initialized = false;
 
+  /**
+   * Re-applies the button state after a re-render changes the quantity input or removes a button's
+   * `disabled` attribute. A section morph can keep this element while copying the server's
+   * markup, which resets the quantity and doesn't carry the at-limit state set here, so the minus
+   * button at the minimum would look usable. A `disabled` the server adds stays.
+   */
+  #buttonStateObserver = new MutationObserver((mutations) => {
+    const { quantityInput } = this.refs;
+    /** @type {Set<HTMLButtonElement>} */
+    const serverDisabledButtons = new Set();
+    let needsUpdate = false;
+
+    for (const mutation of mutations) {
+      const { target, oldValue } = mutation;
+      if (target === quantityInput) {
+        needsUpdate = true;
+      } else if (target instanceof HTMLButtonElement) {
+        if (target.disabled && oldValue === null) serverDisabledButtons.add(target);
+        if (!target.disabled && oldValue !== null) needsUpdate = true;
+      }
+    }
+
+    if (!needsUpdate) return;
+
+    this.updateButtonStates();
+    for (const button of serverDisabledButtons) button.disabled = true;
+  });
+
   connectedCallback() {
     super.connectedCallback();
 
     // Capture server-disabled state on first load
-    const { minusButton, plusButton } = this.refs;
+    const { minusButton, plusButton, quantityInput } = this.refs;
 
     if (minusButton.disabled) {
       this.serverDisabledMinus = true;
@@ -40,10 +68,23 @@ export class QuantitySelectorComponent extends Component {
 
     this.initialized = true;
     this.updateButtonStates();
+
+    for (const button of [minusButton, plusButton]) {
+      this.#buttonStateObserver.observe(button, {
+        attributes: true,
+        attributeFilter: ['disabled'],
+        attributeOldValue: true,
+      });
+    }
+    this.#buttonStateObserver.observe(quantityInput, {
+      attributes: true,
+      attributeFilter: ['value', 'min', 'max', 'step', 'data-cart-quantity'],
+    });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.#buttonStateObserver.disconnect();
   }
 
   /**

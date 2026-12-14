@@ -103,6 +103,23 @@
               {% if product_option_value.size > longest_value and option_id_attribute %}
                 {% assign longest_value = product_option_value.size %}
               {% endif %}
+              {% liquid
+                # `available` is top-down: an earlier option ignores the values selected in later options.
+                # A value is also unavailable when its variant for the current selection is missing or
+                # sold out, so a crossed-out value always means that this exact pick cannot be bought.
+                # A missing variant says "Unavailable", because the value can be in stock in other
+                # combinations; a sold-out variant says "Sold out".
+                assign option_value_available = product_option_value.available
+                assign option_value_sold_out = false
+                if product_option_value.available == false
+                  assign option_value_sold_out = true
+                elsif product_option_value.variant == blank
+                  assign option_value_available = false
+                elsif product_option_value.variant.available == false
+                  assign option_value_available = false
+                  assign option_value_sold_out = true
+                endif
+              %}
               <label
                 class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}"
               >
@@ -110,8 +127,8 @@
                   type="radio"
                   name="{{ product_option.name | escape }}-{{ block.id }}-{{ product_resource.id }}"
                   value="{{ product_option_value | escape }}"
-                  aria-label="{{ product_option_value.name | escape }}{% if product_option_value.available == false %} - {{ 'products.product.sold_out' | t }}{% endif %}"
-                  {% if product_option_value.available == false %}
+                  aria-label="{{ product_option_value.name | escape }}{% if option_value_sold_out %} - {{ 'products.product.sold_out' | t }}{% elsif option_value_available == false %} - {{ 'products.product.unavailable' | t }}{% endif %}"
+                  {% if option_value_available == false %}
                     aria-disabled="true"
                   {% endif %}
                   data-previous-checked="false"
@@ -120,7 +137,7 @@
                   data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
                   data-option-name="{{ product_option.name | escape }}"
                   data-option-value-id="{{ product_option_value.id }}"
-                  data-option-available="{{ product_option_value.available }}"
+                  data-option-available="{{ option_value_available }}"
                   data-connected-product-url="{{ product_option_value.product_url }}"
                   {% if product_option_value.variant.id %}
                     data-variant-id="{{ product_option_value.variant.id }}"
@@ -149,7 +166,7 @@
                     mode: 'unscaled'
                   %}
                 {% else %}
-                  {% if product_option_value.available == true %}
+                  {% if option_value_available == true %}
                     <span
                       class="variant-option__button-label__pill"
                       data-key="variant-option-pill"
@@ -162,7 +179,10 @@
                     {{- product_option_value | escape -}}
                   </span>
                 {% endif %}
-                {% render 'strikethrough-variant', product_option: product_option_value %}
+                {% render 'strikethrough-variant',
+                  product_option: product_option_value,
+                  available: option_value_available
+                %}
               </label>
             {%- endfor -%}
             {% if option_id_attribute %}

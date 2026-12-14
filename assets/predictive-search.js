@@ -1,5 +1,11 @@
 import { Component } from '@theme/component';
-import { debounce, onAnimationEnd, prefersReducedMotion } from '@theme/utilities';
+import {
+  debounce,
+  isMacTextEditingKey,
+  onAnimationEnd,
+  prefersReducedMotion,
+  requestIdleCallback,
+} from '@theme/utilities';
 import { sectionRenderer, normalizeSectionId } from '@theme/section-renderer';
 import { morph } from '@theme/morph';
 import { RecentlyViewed } from '@theme/recently-viewed-products';
@@ -101,13 +107,21 @@ class PredictiveSearchComponent extends Component {
   }
 
   /**
-   * Handles the CMD+K key combination.
+   * Toggles the search modal on Control+K or Meta+K (Command+K on macOS), on every platform, the way
+   * the Shopify admin's search does. Control+K is the one that Windows passes to the page, because
+   * Windows keeps Win+K for its Cast panel. On a Mac, Control+K in a text field stays with the field,
+   * which deletes to the end of the line. Preventing the default stops the browser's own Control+K,
+   * which moves focus to the address bar. The search buttons in `snippets/search.liquid` and the close
+   * button in `snippets/search-modal.liquid` declare these keys in `aria-keyshortcuts`: change them
+   * together.
    * @param {KeyboardEvent} event - The keyboard event.
    */
   #handleKeyboardShortcut = (event) => {
-    if (event.metaKey && event.key === 'k') {
-      this.dialog?.toggleDialog();
-    }
+    if (!(event.metaKey || event.ctrlKey) || event.key !== 'k') return;
+    if (isMacTextEditingKey(event, event.composedPath()[0] ?? null)) return;
+
+    event.preventDefault();
+    this.dialog?.toggleDialog();
   };
 
   /**

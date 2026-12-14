@@ -281,7 +281,7 @@
     "view_cart": "Προβολή καλαθιού",
     "your_cart": "Το καλάθι σας",
     "items_added_to_cart": {
-      "one": "1 προϊόν προστέθηκε στο καλάθι σας",
+      "one": "Προστέθηκε {{ count }} κομμάτι στο καλάθι",
       "other": "{{ count }} προϊόντα προστέθηκαν στο καλάθι"
     },
     "quick_order_list": "Λίστα Quick orders",
@@ -303,7 +303,8 @@
     "in_store_available": "Σε απόθεμα στο κατάστημα",
     "in_store_also_available": "Πωλείται επίσης στο κατάστημα. Μπορείτε να το αγοράσετε εδώ αυτοπροσώπως.",
     "in_store_only": "Αγορά αυτοπροσώπως σε αυτό το κατάστημα. Δεν προσφέρεται παραλαβή εδώ.",
-    "in_store_available_at_html": "Σε απόθεμα σε <b>{{ location }}</b>"
+    "in_store_available_at_html": "Σε απόθεμα σε <b>{{ location }}</b>",
+    "items_added_to_cart_single": "1 προϊόν προστέθηκε στο καλάθι σας"
   },
   "gift_cards": {
     "issued": {

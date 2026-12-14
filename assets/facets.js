@@ -288,7 +288,8 @@ class FacetInputsComponent extends Component {
 
     if (inputElement.checked) url.searchParams.delete(inputElement.name, inputElement.value);
 
-    sectionRenderer.getSectionHTML(this.sectionId, true, url);
+    // A failed prefetch is ignored because the click renders the section again.
+    sectionRenderer.getSectionHTML(this.sectionId, true, url).catch(() => {});
   }
 
   /**
@@ -556,7 +557,7 @@ class FacetClearComponent extends Component {
     const { clearButton } = this.refs;
     if (clearButton instanceof Element) {
       const filters =
-        event instanceof SearchUpdateEvent ? event.search?.productFilters ?? [] : event.productFilters ?? [];
+        event instanceof SearchUpdateEvent ? (event.search?.productFilters ?? []) : (event.productFilters ?? []);
       clearButton.classList.toggle('facets__clear--active', filters.length > 0);
     }
   };
@@ -628,7 +629,7 @@ class FacetRemoveComponent extends Component {
     if (clearButton instanceof Element) {
       const activeClass = this.getAttribute('active-class') || 'active';
       const filters =
-        event instanceof SearchUpdateEvent ? event.search?.productFilters ?? [] : event.productFilters ?? [];
+        event instanceof SearchUpdateEvent ? (event.search?.productFilters ?? []) : (event.productFilters ?? []);
       clearButton.classList.toggle(activeClass, filters.length > 0);
     }
   };
@@ -642,14 +643,18 @@ if (!customElements.get('facet-remove-component')) {
  * Handles sorting filter functionality
  *
  * @typedef {Object} SortingFilterRefs
- * @property {HTMLDetailsElement} details - The details element
- * @property {HTMLElement} summary - The summary element
- * @property {HTMLElement} listbox - The listbox element
+ * @property {HTMLDetailsElement} [details] - The details element, absent when `data-sort-control` is `select`
+ * @property {HTMLElement} [summary] - The summary element
+ * @property {HTMLElement} [listbox] - The listbox element
  *
  * @extends {Component}
  */
 class SortingFilterComponent extends Component {
-  requiredRefs = ['details', 'summary', 'listbox'];
+  connectedCallback() {
+    // The select variant renders none of the dropdown's refs, so only the dropdown requires them.
+    this.requiredRefs = this.dataset.sortControl === 'select' ? [] : ['details', 'summary', 'listbox'];
+    super.connectedCallback();
+  }
 
   /**
    * Handles keyboard navigation in the sorting dropdown
@@ -791,43 +796,9 @@ class SortingFilterComponent extends Component {
       this.closest('facets-form-component') || this.closest('.shopify-section')?.querySelector('facets-form-component');
 
     if (!(facetsForm instanceof FacetsFormComponent)) return;
-    const isMobile = window.innerWidth < 750;
-
-    const shouldDisable = this.dataset.shouldUseSelectOnMobile === 'true';
-
-    // Because we have a select element on mobile and a bunch of radio buttons on desktop,
-    // we need to disable the input during "form-submission" to prevent duplicate entries.
-    if (shouldDisable) {
-      if (isMobile) {
-        const inputs = this.querySelectorAll('input[name="sort_by"]');
-        inputs.forEach((input) => {
-          if (!(input instanceof HTMLInputElement)) return;
-          input.disabled = true;
-        });
-      } else {
-        const selectElement = this.querySelector('select[name="sort_by"]');
-        if (!(selectElement instanceof HTMLSelectElement)) return;
-        selectElement.disabled = true;
-      }
-    }
 
     facetsForm.updateFilters();
     this.updateFacetStatus(event);
-
-    // Re-enable the input after the form-submission
-    if (shouldDisable) {
-      if (isMobile) {
-        const inputs = this.querySelectorAll('input[name="sort_by"]');
-        inputs.forEach((input) => {
-          if (!(input instanceof HTMLInputElement)) return;
-          input.disabled = false;
-        });
-      } else {
-        const selectElement = this.querySelector('select[name="sort_by"]');
-        if (!(selectElement instanceof HTMLSelectElement)) return;
-        selectElement.disabled = false;
-      }
-    }
 
     // Close the details element when a value is selected
     const { details } = this.refs;
@@ -849,7 +820,7 @@ class SortingFilterComponent extends Component {
     if (!(facetStatus instanceof FacetStatusComponent)) return;
 
     facetStatus.textContent =
-      event.target.value !== details.dataset.defaultSortBy ? event.target.dataset.optionName ?? '' : '';
+      event.target.value !== details.dataset.defaultSortBy ? (event.target.dataset.optionName ?? '') : '';
   }
 }
 

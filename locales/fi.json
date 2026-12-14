@@ -281,7 +281,7 @@
     "view_cart": "Näytä ostoskori",
     "your_cart": "Ostoskorisi",
     "items_added_to_cart": {
-      "one": "Yksi tuote lisätty ostoskoriin",
+      "one": "{{ count }} tuote lisätty ostoskoriin",
       "other": "{{ count }} tuotetta lisätty ostoskoriin"
     },
     "quick_order_list": "Pikatilausluettelo",
@@ -303,7 +303,8 @@
     "in_store_available": "Varastossa kaupassa",
     "in_store_also_available": "Myynnissä myös kaupassa – voit ostaa tämän täältä paikan päältä",
     "in_store_only": "Osta paikan päältä tästä kaupasta. Nouto ei ole saatavilla täällä.",
-    "in_store_available_at_html": "Varastossa sijainnissa <b>{{ location }}</b>"
+    "in_store_available_at_html": "Varastossa sijainnissa <b>{{ location }}</b>",
+    "items_added_to_cart_single": "Yksi tuote lisätty ostoskoriin"
   },
   "gift_cards": {
     "issued": {
