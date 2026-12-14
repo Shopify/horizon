@@ -178,7 +178,8 @@
   settings: section.settings,
   media_gallery: media_gallery,
   product_details: product_details,
-  additional_blocks: additional_blocks
+  additional_blocks: additional_blocks,
+  show_skip_link: true
 %}
 
 {% stylesheet %}
@@ -191,6 +192,7 @@
     z-index: calc(var(--layer-sticky) - 1); /* Below sticky header */
     display: block;
     width: 600px;
+    max-width: calc(100% - 2 * var(--padding-xl)); /* A length, not none, so it can transition beside a drawer */
     border-radius: calc(
       var(--style-border-radius-buttons-primary) + min(var(--padding-sm), var(--style-border-radius-buttons-primary))
     );
@@ -220,18 +222,40 @@
     }
   }
 
+  /* The bar moves aside and narrows for a side drawer in step with the page, so translate and max-width use the page squeeze's speed and easing */
   @media (prefers-reduced-motion: no-preference) {
     .sticky-add-to-cart__bar {
-      transition-property: transform, opacity, display;
-      transition-duration: 0.3s;
-      transition-timing-function: var(--ease-out-quad);
+      transition-property: transform, opacity, display, translate, max-width;
+      transition-duration: 0.3s, 0.3s, 0.3s, var(--animation-speed), var(--animation-speed);
+      transition-timing-function:
+        var(--ease-out-quad), var(--ease-out-quad), var(--ease-out-quad), var(--animation-timing-fade-out),
+        var(--animation-timing-fade-out);
       transition-behavior: allow-discrete;
+    }
+
+    .page-wrapper--drawer-open .sticky-add-to-cart__bar {
+      transition-timing-function:
+        var(--ease-out-quad), var(--ease-out-quad), var(--ease-out-quad), var(--animation-timing-fade-in),
+        var(--animation-timing-fade-in);
     }
   }
 
   .sticky-add-to-cart__bar[data-stuck='true'] {
     transform: translateX(-50%) translateY(0%);
     opacity: 1;
+  }
+
+  /* An open side drawer squeezes the page aside on wide viewports; the bar centres on the page beside the drawer and narrows to fit it */
+  @media screen and (min-width: 990px) {
+    .page-wrapper--drawer-open .sticky-add-to-cart__bar {
+      max-width: calc(100% - var(--theme-drawer-width, var(--sidebar-width)) - 2 * var(--padding-xl));
+      translate: calc(-0.5 * var(--theme-drawer-width, var(--sidebar-width)));
+    }
+
+    /* The drawer opens from the inline-end edge, so the shift mirrors in RTL */
+    [dir='rtl'] .page-wrapper--drawer-open .sticky-add-to-cart__bar {
+      translate: calc(0.5 * var(--theme-drawer-width, var(--sidebar-width)));
+    }
   }
 
   sticky-add-to-cart:not([data-variant-available='true']) .sticky-add-to-cart__bar {

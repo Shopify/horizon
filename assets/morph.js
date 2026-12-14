@@ -233,6 +233,18 @@ function walk(newNode, oldNode, options) {
     if (oldEl.tagName === 'SHOPIFY-ACCELERATED-CHECKOUT-CART') return oldNode;
     if (newEl.tagName !== oldEl.tagName) return newNode;
 
+    // Shopify renders the accelerated checkout buttons into this element's light DOM once, after it
+    // connects, so morphing its children swaps the buttons for the server's placeholders for good.
+    // Keep it while the server's configuration is unchanged; otherwise use the new element so it
+    // renders again. Only server attributes count: the live element adds its own (such as
+    // `requires-shipping`) after it connects.
+    if (oldEl.tagName === 'SHOPIFY-ACCELERATED-CHECKOUT') {
+      for (const attr of newEl.attributes) {
+        if (oldEl.getAttribute(attr.name) !== attr.value) return newNode;
+      }
+      return oldNode;
+    }
+
     // isEqualNode compares serialized markup, so it's blind to live form state (input
     // value/checked, option selected, textarea value). Replay that sync across the subtree, then
     // return the untouched DOM. Skipping also avoids updatedCallback on the subtree, which is
@@ -432,13 +444,15 @@ function attributesEqual(a, b) {
 }
 
 /**
- * Gets a node's key using the getNodeKey option if provided
+ * Gets a node's key using the getNodeKey option if provided, otherwise the element's id attribute.
+ * Reads the attribute rather than `node.id`: a form with a control named `id` (such as a product
+ * form's `<input name="id">`) makes `form.id` return that control, which never matches across trees.
  * @param {Node | undefined} node - The node to get the key from
  * @param {Options} [options] - The options object that may contain getNodeKey
  * @returns {string|number|undefined} The node's key if one exists
  */
 function getNodeKey(node, options) {
-  return options?.getNodeKey?.(node) ?? (node instanceof Element ? node.id : undefined);
+  return options?.getNodeKey?.(node) ?? (node instanceof Element ? node.getAttribute('id') || undefined : undefined);
 }
 
 /**

@@ -280,7 +280,7 @@
     "view_cart": "Visa varukorg",
     "your_cart": "Din varukorg",
     "items_added_to_cart": {
-      "one": "1 artikel har lagts till i varukorgen",
+      "one": "{{ count }} artikel har lagts till i varukorgen",
       "other": "{{ count }} artiklar har lagts till i varukorgen"
     },
     "item_count_cutoff": "Fler än {{ count }} artiklar",
@@ -303,7 +303,8 @@
     "in_store_available": "I lager i butik",
     "in_store_also_available": "Säljs även i butik – du kan köpa den här på plats",
     "in_store_only": "Köp på plats i den här butiken. Hämtning erbjuds inte här.",
-    "in_store_available_at_html": "I lager på <b>{{ location }}</b>"
+    "in_store_available_at_html": "I lager på <b>{{ location }}</b>",
+    "items_added_to_cart_single": "1 artikel har lagts till i varukorgen"
   },
   "gift_cards": {
     "issued": {

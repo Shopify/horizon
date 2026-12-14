@@ -193,7 +193,8 @@
     font-weight: 500;
     white-space: nowrap;
     color: var(--color-foreground);
-    transition: background-color var(--animation-speed-medium) var(--animation-timing-hover),
+    transition:
+      background-color var(--animation-speed-medium) var(--animation-timing-hover),
       box-shadow var(--animation-speed-medium) var(--animation-timing-bounce),
       transform var(--animation-speed-medium) var(--animation-timing-bounce);
     margin: 2px;
@@ -235,7 +236,8 @@
     scroll-snap-align: start;
     scroll-margin-block: calc(var(--title-font-size) + var(--title-margin-block) + var(--padding-sm))
       calc(var(--padding-xl) + var(--button-padding-block) * 2);
-    transition: transform var(--animation-speed-medium) var(--animation-timing-default),
+    transition:
+      transform var(--animation-speed-medium) var(--animation-timing-default),
       background-color var(--animation-speed-medium) var(--animation-timing-hover),
       border-color var(--animation-speed-medium) var(--animation-timing-hover);
 
@@ -252,7 +254,9 @@
   .recently-viewed-wrapper .predictive-search-results__card {
     opacity: 1;
     transform: translateY(0);
-    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+      opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .recently-viewed-wrapper.removing .predictive-search-results__card {
@@ -488,7 +492,9 @@
     max-height: 1000px;
     opacity: 1;
     overflow: visible;
-    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+      max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     transform-origin: top center;
     transform: translateY(0);
   }
@@ -497,7 +503,9 @@
     max-height: 0;
     opacity: 0;
     transform: translateY(-10px);
-    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    transition:
+      max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
       transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     pointer-events: none;
   }

@@ -49,7 +49,6 @@ html[scroll-lock] {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  transition: margin-inline-end var(--animation-speed) var(--animation-timing-fade-out);
 }
 
 @media (min-width: 990px) {
@@ -73,7 +72,17 @@ html[scroll-lock] {
 
 .page-wrapper--drawer-open {
   margin-inline-end: var(--theme-drawer-width, var(--sidebar-width));
-  transition-timing-function: var(--animation-timing-fade-in);
+}
+
+/* The page slides aside for a side drawer only when the shopper allows motion; otherwise it makes room at once */
+@media (prefers-reduced-motion: no-preference) {
+  .page-wrapper {
+    transition: margin-inline-end var(--animation-speed) var(--animation-timing-fade-out);
+  }
+
+  .page-wrapper--drawer-open {
+    transition-timing-function: var(--animation-timing-fade-in);
+  }
 }
 
 img,
@@ -113,7 +122,8 @@ select {
 .predictive-search-results__card--product,
 .predictive-search-results__card {
   position: relative;
-  transition: transform var(--hover-transition-duration) var(--hover-transition-timing),
+  transition:
+    transform var(--hover-transition-duration) var(--hover-transition-timing),
     box-shadow var(--hover-transition-duration) var(--hover-transition-timing);
   z-index: var(--layer-flat);
 }
@@ -781,7 +791,8 @@ a {
   text-decoration-color: transparent;
   text-decoration-thickness: 0.075em;
   text-underline-offset: 0.125em;
-  transition: text-decoration-color var(--animation-speed) var(--animation-easing),
+  transition:
+    text-decoration-color var(--animation-speed) var(--animation-easing),
     color var(--animation-speed) var(--animation-easing);
 }
 
@@ -832,7 +843,8 @@ button.shopify-payment-button__button--unbranded {
   font-size: var(--font-paragraph--size);
   line-height: var(--font-paragraph--line-height);
   margin-block: 0;
-  transition: color var(--animation-speed) var(--animation-easing),
+  transition:
+    color var(--animation-speed) var(--animation-easing),
     box-shadow var(--animation-speed) var(--animation-easing),
     background-color var(--animation-speed) var(--animation-easing);
   cursor: pointer;
@@ -1262,7 +1274,9 @@ summary:hover {
   flex-grow: 1;
   text-align: start;
   border-radius: var(--style-border-radius-inputs);
-  transition: box-shadow var(--animation-speed) ease, background-color var(--animation-speed) ease;
+  transition:
+    box-shadow var(--animation-speed) ease,
+    background-color var(--animation-speed) ease;
   padding: var(--input-padding);
   box-shadow: var(--input-box-shadow);
   background-color: var(--color-input-background);
@@ -1298,7 +1312,9 @@ summary:hover {
   margin-bottom: 0;
   pointer-events: none;
   position: absolute;
-  transition: top var(--animation-speed) ease, font-size var(--animation-speed) ease;
+  transition:
+    top var(--animation-speed) ease,
+    font-size var(--animation-speed) ease;
 }
 
 /* RTE styles */
@@ -1387,7 +1403,9 @@ summary:hover {
 input[type='radio'] {
   border-radius: var(--style-border-radius-50);
   background: transparent;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 :where(input[type='radio']):checked {
@@ -1436,7 +1454,9 @@ input[type='radio'] {
 :where(input[type='checkbox']) {
   border-radius: var(--checkbox-border-radius);
   background-color: var(--color-background);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 :where(input[type='checkbox']):checked {

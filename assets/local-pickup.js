@@ -42,13 +42,10 @@ class LocalPickup extends Component {
           const variantAvailable = resource ? resource.available : null;
           if (variantId !== this.dataset.variantId) {
             if (variantId && variantAvailable) {
-              // The variant picker has already rendered the page for this variant, so take the widget from it.
-              // When the variant picker loads another product, it morphs `main` from that page before this runs,
-              // and the morph moves nodes out of the page. This widget then already shows the variant, and the
-              // page is no longer whole, so render the section again, as when the page has no widget.
-              const morphedFromPage = String(variantId) === this.dataset.variantId;
               this.dataset.variantId = variantId;
-              const widget = detail.html && !morphedFromPage ? this.#findWidget(detail.html, variantId) : null;
+              // The variant picker has already rendered the page for this variant. Render the section again
+              // only when that page has no widget for this block.
+              const widget = detail.html ? this.#findWidget(detail.html, variantId) : null;
               if (widget) {
                 this.#activeFetch?.abort();
                 this.#update(widget);

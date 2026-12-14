@@ -280,7 +280,7 @@
     "view_cart": "Sepeti görüntüle",
     "your_cart": "Sepetiniz",
     "items_added_to_cart": {
-      "one": "1 ürün sepete eklendi",
+      "one": "Sepete {{ count }} ürün eklendi",
       "other": "{{ count }} ürün sepete eklendi"
     },
     "item_count_cutoff": "{{ count }} adetten fazla ürün",
@@ -303,7 +303,8 @@
     "in_store_available": "Mağazada stokta",
     "in_store_also_available": "Ayrıca mağazada da satılmaktadır, buradan bizzat satın alabilirsiniz.",
     "in_store_only": "Bu mağazadan bizzat satın alın. Burada teslim alım sunulmamaktadır.",
-    "in_store_available_at_html": "<b>{{ location }}</b> konumunda stokta"
+    "in_store_available_at_html": "<b>{{ location }}</b> konumunda stokta",
+    "items_added_to_cart_single": "1 ürün sepete eklendi"
   },
   "gift_cards": {
     "issued": {

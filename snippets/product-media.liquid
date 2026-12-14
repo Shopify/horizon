@@ -18,6 +18,25 @@
 
 {% liquid
   assign widths = widths | default: '240, 352, 640, 832, 1200, 1600, 1920, 2560, 3840'
+
+  # image_tag lists every requested width, but the image CDN doesn't upscale, so widths at or above the source width are replaced by the source width
+  assign source_width = media.preview_image.width
+  if source_width
+    assign widths_below_source = ''
+    assign widths_trimmed = false
+    assign width_list = widths | split: ','
+    for width in width_list
+      assign width_value = width | strip | plus: 0
+      if width_value < source_width
+        assign widths_below_source = widths_below_source | append: width_value | append: ', '
+      else
+        assign widths_trimmed = true
+      endif
+    endfor
+    if widths_trimmed
+      assign widths = widths_below_source | append: source_width
+    endif
+  endif
   assign ref_image_to_transition = ''
   if settings.transition_to_main_product
     assign ref_image_to_transition = 'imagesToTransition[]'
@@ -30,8 +49,14 @@
   data-media-id="{{ media.id }}"
 >
   {% liquid
-    assign high_res_url = media.preview_image | image_url: width: 3840
-    assign fetch_priority = 'auto'
+    # Only the zoom dialog reads the high resolution URL, and it never renders media with preview_image_only
+    assign high_res_url = null
+    unless preview_image_only
+      assign high_res_url = media.preview_image | image_url: width: 3840
+    endunless
+
+    # image_tag leaves out nil attributes, and auto is the browser default anyway
+    assign fetch_priority = null
     if is_main_product_media
       assign fetch_priority = 'high'
     endif

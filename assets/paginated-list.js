@@ -31,7 +31,10 @@ export default class PaginatedList extends Component {
   /** @type {((value: void) => void) | null} */
   #resolvePreviousPagePromise = null;
 
-  /** @type {PaginatedListAspectRatioHelper} */
+  /**
+   * Only lists with product card galleries need the helper; blog posts lists have none.
+   * @type {PaginatedListAspectRatioHelper | undefined}
+   */
   #aspectRatioHelper;
 
   connectedCallback() {
@@ -74,8 +77,15 @@ export default class PaginatedList extends Component {
     if (!this.infinityScrollObserver) {
       this.infinityScrollObserver = new IntersectionObserver(
         async (entries) => {
-          // Wait for any in-progress view transitions to finish
-          if (viewTransition.current) await viewTransition.current;
+          if (viewTransition.current) {
+            await viewTransition.current;
+
+            // The entries describe the page from before the transitions, which can have replaced the
+            // grid, so ask the observer again where the view more elements are now.
+            this.#recheckViewMore(this.refs.viewMorePrevious);
+            this.#recheckViewMore(this.refs.viewMoreNext);
+            return;
+          }
 
           for (const entry of entries) {
             if (entry.isIntersecting) {
@@ -192,7 +202,7 @@ export default class PaginatedList extends Component {
 
     grid.append(...nextPageItemElements);
 
-    this.#aspectRatioHelper.processNewElements();
+    this.#aspectRatioHelper?.processNewElements();
 
     await yieldToMainThread();
 
@@ -201,6 +211,8 @@ export default class PaginatedList extends Component {
     requestIdleCallback(() => {
       this.#fetchPage('next');
     });
+
+    if (nextPageItemElements.length > 0) this.#recheckViewMore(this.refs.viewMoreNext);
   }
 
   async #renderPreviousPage() {
@@ -233,7 +245,7 @@ export default class PaginatedList extends Component {
     // Prepend the new elements
     grid.prepend(...previousPageItemElements);
 
-    this.#aspectRatioHelper.processNewElements();
+    this.#aspectRatioHelper?.processNewElements();
 
     // Calculate and adjust scroll position to maintain the same view
     if (firstElement) {
@@ -252,18 +264,38 @@ export default class PaginatedList extends Component {
     requestIdleCallback(() => {
       this.#fetchPage('previous');
     });
+
+    if (previousPageItemElements.length > 0) this.#recheckViewMore(this.refs.viewMorePrevious);
   }
 
   /**
+   * Observes a view more element again so the observer reports whether it is still in view.
+   * The observer only reports changes, so when an inserted page is too short to push the element
+   * out of view, the following page would never load without this check.
+   * @param {HTMLElement | undefined} element
+   */
+  #recheckViewMore(element) {
+    if (!element || !this.infinityScrollObserver) return;
+
+    this.infinityScrollObserver.unobserve(element);
+    this.infinityScrollObserver.observe(element);
+  }
+
+  /**
+   * Gets the page before the first card or after the last card in the grid.
+   * The cards come from the grid, not from `refs`: refs update in a mutation observer callback,
+   * which can run after the next page is calculated, and stale refs would load the same page again.
    * @param {"previous" | "next"} type
    * @returns {{ page: number, url: URL } | undefined}
    */
   #getPage(type) {
-    const { cards } = this.refs;
+    const { grid } = this.refs;
     const isPrevious = type === 'previous';
 
-    if (!Array.isArray(cards)) return;
+    if (!grid) return;
 
+    /** @type {NodeListOf<HTMLElement>} */
+    const cards = grid.querySelectorAll(':scope > [ref="cards[]"]');
     const targetCard = cards[isPrevious ? 0 : cards.length - 1];
 
     if (!targetCard) return;

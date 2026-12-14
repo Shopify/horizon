@@ -281,7 +281,7 @@
     "view_cart": "查看购物车",
     "your_cart": "您的购物车",
     "items_added_to_cart": {
-      "one": "1 件商品已加入购物车",
+      "one": "{{ count }} 件商品已添加到购物车",
       "other": "{{ count }} 件商品已加入购物车"
     },
     "quick_order_list": "快速订购列表",
@@ -303,7 +303,8 @@
     "in_store_available": "商店有库存",
     "in_store_also_available": "商店也有售 —— 您可以亲自前往此处购买",
     "in_store_only": "请前往此商店亲自购买。此处不提供取货服务。",
-    "in_store_available_at_html": "<b>{{ location }}</b>有库存"
+    "in_store_available_at_html": "<b>{{ location }}</b>有库存",
+    "items_added_to_cart_single": "1 件商品已加入购物车"
   },
   "gift_cards": {
     "issued": {

@@ -1,0 +1,49 @@
+{%- doc -%}
+  Renders the add-to-cart form that single-variant quick add buttons share.
+  Each button links to it through its `form` attribute and submits its variant ID as its value.
+
+  @example
+  {% render 'quick-add-form' %}
+{%- enddoc -%}
+
+<product-form-component
+  id="QuickAddProductForm"
+  on:submit="/handleSubmit"
+>
+  <div
+    class="visually-hidden"
+    aria-live="assertive"
+    role="status"
+    aria-atomic="true"
+    ref="liveRegion"
+  ></div>
+  <form
+    method="post"
+    action="{{ routes.cart_add_url }}"
+    id="QuickAddForm"
+    accept-charset="UTF-8"
+    enctype="multipart/form-data"
+    novalidate
+    data-type="add-to-cart-form"
+  >
+    <input
+      type="hidden"
+      name="form_type"
+      value="product"
+    >
+    <input
+      type="hidden"
+      name="utf8"
+      value="✓"
+    >
+    <input
+      type="hidden"
+      name="quantity"
+      value="1"
+    >
+    <input
+      type="hidden"
+      ref="variantId"
+    >
+  </form>
+</product-form-component>

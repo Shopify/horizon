@@ -227,6 +227,15 @@
     }
   }
 
+  /* Browsers without native popovers get a `:popover-open` class from the polyfill instead of
+     the pseudo-class. Keep this rule separate from the native rule below, because those
+     browsers drop any selector list that includes :popover-open, and keep their
+     declarations identical */
+  .volume-pricing-info__popover.\:popover-open {
+    translate: 0 0;
+    opacity: 1;
+  }
+
   .volume-pricing-info__popover:popover-open {
     translate: 0 0;
     opacity: 1;

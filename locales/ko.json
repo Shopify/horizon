@@ -280,7 +280,7 @@
     "view_cart": "카트 보기",
     "your_cart": "카트",
     "items_added_to_cart": {
-      "one": "카트에 1개 품목이 추가됨",
+      "one": "카트에 품목 {{ count }}개 추가됨",
       "other": "카트에 {{ count }}개 품목이 추가됨"
     },
     "item_count_cutoff": "{{ count }}개 이상의 품목",
@@ -303,7 +303,8 @@
     "in_store_available": "스토어에 재고 있음",
     "in_store_also_available": "스토어에서도 판매 중 — 이곳에서 직접 구매할 수 있습니다",
     "in_store_only": "이 스토어에서 직접 구매하십시오. 이곳에서는 픽업을 제공하지 않습니다.",
-    "in_store_available_at_html": "<b>{{ location }}</b>에 재고 있음"
+    "in_store_available_at_html": "<b>{{ location }}</b>에 재고 있음",
+    "items_added_to_cart_single": "카트에 1개 품목이 추가됨"
   },
   "gift_cards": {
     "issued": {

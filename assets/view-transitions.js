@@ -27,7 +27,10 @@
     }, RENDER_BLOCKER_TIMEOUT_MS);
   }
 
-  const idleCallback = typeof requestIdleCallback === 'function' ? requestIdleCallback : setTimeout;
+  const idleCallback =
+    typeof window.requestIdleCallback === 'function'
+      ? (/** @type {IdleRequestCallback} */ callback) => window.requestIdleCallback(callback)
+      : (/** @type {() => void} */ callback) => setTimeout(callback);
 
   window.addEventListener('pageswap', async (event) => {
     const { viewTransition } = /** @type {PageSwapEvent} */ (event);

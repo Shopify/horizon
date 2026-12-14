@@ -4,6 +4,7 @@
   @param {object} product - The product object
   @param {string} section_id - The section ID
   @param {object} [block] - The block object
+  @param {boolean} [shared_form] - Whether a single-variant card submits the shared form from quick-add-form.liquid
 {%- enddoc -%}
 
 {% liquid
@@ -54,6 +55,26 @@
     assign render_add = false
     assign render_choose = true
   endif
+
+  # A single-variant card's button can carry the variant ID and submit the shared form. A combined
+  # listing's swatches link to sibling products, and the shared form doesn't hear a swatch click,
+  # so such a card keeps its own form. The shared form always sends a quantity of 1, so a card
+  # whose quantity rule starts above 1 keeps its own form too.
+  assign use_shared_form = false
+  if shared_form and render_add and render_choose == false and variant.quantity_rule.min == 1
+    assign use_shared_form = true
+    for option in product.options_with_values
+      for value in option.values
+        if value.product_url != blank
+          assign use_shared_form = false
+          break
+        endif
+      endfor
+      if use_shared_form == false
+        break
+      endif
+    endfor
+  endif
 %}
 
 {% render 'fly-to-cart-styles' %}
@@ -74,8 +95,9 @@
   that is the only shape whose data-quick-add-button can flip live (choose -> add) when a swatch is selected.
 
   The add-to-cart form (product-form-component + hidden inputs + live region) is only rendered when the
-  card can add to cart directly (render_add). The Choose button never submits a form - it opens the
-  quick-add modal via quick-add-component/handleClick - so it lives outside the form.
+  card can add to cart directly (render_add). A card that uses the shared form renders only its Add button.
+  The Choose button never submits a form - it opens the quick-add modal via
+  quick-add-component/handleClick - so it lives outside the form.
 {% endcomment %}
 <quick-add-component
   class="quick-add custom-color-quick-add"
@@ -88,7 +110,16 @@
   data-uses-selling-plans="{{ uses_selling_plans }}"
   data-renders-both-buttons="{% if render_add and render_choose %}true{% endif %}"
 >
-  {% if render_add %}
+  {% if use_shared_form %}
+    {% render 'add-to-cart-button',
+      add_to_cart_text: add_to_cart_text,
+      class: 'quick-add__button quick-add__button--add add-to-cart-button',
+      can_add_to_cart: can_add_to_cart,
+      show_icon: false,
+      product: product,
+      form_id: 'QuickAddForm'
+    %}
+  {% elsif render_add %}
     <product-form-component
       data-section-id="{{ section_id }}"
       data-product-id="{{ product.id }}"
@@ -121,7 +152,7 @@
           add_to_cart_text: add_to_cart_text,
           class: 'quick-add__button quick-add__button--add add-to-cart-button',
           can_add_to_cart: can_add_to_cart,
-          show_icon: true,
+          show_icon: false,
           product: product
         %}
       {%- endform -%}
@@ -134,12 +165,6 @@
       name="add"
       on:click="quick-add-component/handleClick"
     >
-      <span
-        aria-hidden="true"
-        class="svg-wrapper add-to-cart-icon"
-      >
-        {{- 'icon-add-to-cart.svg' | inline_asset_content -}}
-      </span>
       {{- choose_options_text -}}
     </button>
   {% endif %}

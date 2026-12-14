@@ -6,7 +6,7 @@
   @param {string} filter_style - The filter style
   @param {string} [suffix] - { 'desktop' | 'mobile' | 'overflow' } Used on `form` attributes to connect inputs to a form[id]
   @param {string} [sort_position] - { 'desktop' | 'mobile' } Used in a data-testID selector for automated testing
-  @param {boolean} should_use_select_on_mobile - Whether to use a select element for the sorting component on mobile
+  @param {boolean} should_use_select_on_mobile - Whether to render a select element instead of the dropdown, for the mobile drawer
   @param {string} section_id - The section ID
 {%- enddoc -%}
 
@@ -17,7 +17,9 @@
   {% if sort_position != blank %}
     data-testid="sorting-filter-component-{{ sort_position }}"
   {% endif %}
-  data-should-use-select-on-mobile="{{ should_use_select_on_mobile }}"
+  {% if should_use_select_on_mobile %}
+    data-sort-control="select"
+  {% endif %}
 >
   {% liquid
     assign default_sort_by = results.default_sort_by
@@ -28,132 +30,129 @@
     endfor
   %}
 
-  <div class="sorting-filter__container {% if should_use_select_on_mobile %} desktop:hidden {% else %} hidden {% endif %}">
-    <label
-      for="sort-select-{{ section_id }}"
-      class="facets__label"
-    >
-      {{- 'actions.sort' | t -}}
-    </label>
-    <div class="sorting-filter__select-wrapper">
-      <select
-        id="sort-select-{{ section_id }}"
-        name="sort_by"
-        class="sorting-filter__select"
-        {% if should_use_select_on_mobile == false %}
-          disabled
-        {% endif %}
+  {% if should_use_select_on_mobile %}
+    <div class="sorting-filter__container desktop:hidden">
+      <label
+        for="sort-select-{{ section_id }}"
+        class="facets__label"
       >
-        {% for option in results.sort_options %}
-          <option
-            value="{{ option.value }}"
-            {% if option.value == sort_by %}
-              selected
-            {% endif %}
-          >
-            {{ option.name }}
-          </option>
-        {% endfor %}
-      </select>
-      <svg
-        aria-hidden="true"
-        focusable="false"
-        class="icon icon-caret"
-        width="8"
-        height="13"
-        viewBox="0 0 8 13"
-      >
-        {%- render 'icon', icon: 'double-sided-caret' -%}
-      </svg>
-    </div>
-  </div>
-
-  {% capture accordion_children %}
-    <details
-      ref="details"
-      id="Sorting-{{ section_id }}"
-      data-default-sort-by="{{ default_sort_by }}"
-      class="facets__panel {% if should_use_select_on_mobile %} mobile:hidden {% endif %}"
-      data-auto-close-details="desktop,mobile"
-      on:toggle="/handleToggle"
-    >
-      <summary
-        class="facets__summary"
-        role="button"
-        aria-expanded="false"
-        aria-controls="sorting-options-{{ section_id }}-{{ suffix }}"
-        ref="summary"
-      >
-        <span
-          class="facets__label"
-          id="sort-label-{{ section_id }}"
+        {{- 'actions.sort' | t -}}
+      </label>
+      <div class="sorting-filter__select-wrapper">
+        <select
+          id="sort-select-{{ section_id }}"
+          name="sort_by"
+          class="sorting-filter__select"
         >
-          {{- 'actions.sort' | t -}}
-        </span>
-        <span
-          class="facets__status h6 desktop:hidden"
-        >
-          {{- status -}}
-        </span>
-        <span class="svg-wrapper icon-caret icon-animated">
-          {{- 'icon-caret.svg' | inline_asset_content -}}
-        </span>
-      </summary>
-      <floating-panel-component
-        id="sorting-options-{{ section_id }}-{{ suffix }}"
-        class="sorting-filter__options color-custom-popover"
-        role="listbox"
-        aria-labelledby="sort-label-{{ section_id }}"
-        ref="listbox"
-      >
-        <div class="sorting-filter__options-inner">
           {% for option in results.sort_options %}
-            <label
-              for="sort-option-{{ option.value }}-{{ section_id }}"
+            <option
+              value="{{ option.value }}"
+              {% if option.value == sort_by %}
+                selected
+              {% endif %}
             >
-              <div
-                class="sorting-filter__option"
-                role="option"
-                aria-selected="{% if option.value == sort_by %}true{% else %}false{% endif %}"
-                tabindex="{% if option.value == sort_by %}0{% else %}-1{% endif %}"
-              >
-                <input
-                  type="radio"
-                  name="sort_by"
-                  id="sort-option-{{ option.value }}-{{ section_id }}"
-                  {% if suffix != blank %}
-                    form="FacetFiltersForm--{{ section_id }}-{{ suffix }}"
-                  {% endif %}
-                  value="{{ option.value }}"
-                  class="sorting-filter__input"
-                  data-option-name="{{ option.name }}"
-                  {% if option.value == sort_by %}
-                    checked
-                  {% endif %}
-                  aria-hidden="true"
-                >
-                <span class="svg-wrapper icon-checkmark sorting-filter__checkmark">
-                  {{- 'icon-checkmark.svg' | inline_asset_content -}}
-                </span>
-                <span class="sorting-filter__label">{{ option.name }}</span>
-              </div>
-            </label>
+              {{ option.name }}
+            </option>
           {% endfor %}
-        </div>
-      </floating-panel-component>
-    </details>
-  {% endcapture %}
-  {%- liquid
-    assign is_horizontal = false
-    if filter_style == 'horizontal'
-      assign is_horizontal = true
-    endif
-  -%}
-  {% render 'accordion-custom-component',
-    children: accordion_children,
-    disable_animation_on_desktop: is_horizontal,
-    close_with_escape: is_horizontal
-  %}
+        </select>
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          class="icon icon-caret"
+          width="8"
+          height="13"
+          viewBox="0 0 8 13"
+        >
+          {%- render 'icon', icon: 'double-sided-caret' -%}
+        </svg>
+      </div>
+    </div>
+  {% else %}
+    {% capture accordion_children %}
+      <details
+        ref="details"
+        id="Sorting-{{ section_id }}"
+        data-default-sort-by="{{ default_sort_by }}"
+        class="facets__panel"
+        data-auto-close-details="desktop,mobile"
+        on:toggle="/handleToggle"
+      >
+        <summary
+          class="facets__summary"
+          role="button"
+          aria-expanded="false"
+          aria-controls="sorting-options-{{ section_id }}-{{ suffix }}"
+          ref="summary"
+        >
+          <span
+            class="facets__label"
+            id="sort-label-{{ section_id }}"
+          >
+            {{- 'actions.sort' | t -}}
+          </span>
+          <span
+            class="facets__status h6 desktop:hidden"
+          >
+            {{- status -}}
+          </span>
+          <span class="svg-wrapper icon-caret icon-animated">
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </span>
+        </summary>
+        <floating-panel-component
+          id="sorting-options-{{ section_id }}-{{ suffix }}"
+          class="sorting-filter__options color-custom-popover"
+          role="listbox"
+          aria-labelledby="sort-label-{{ section_id }}"
+          ref="listbox"
+        >
+          <div class="sorting-filter__options-inner">
+            {% for option in results.sort_options %}
+              <label
+                for="sort-option-{{ option.value }}-{{ section_id }}"
+              >
+                <div
+                  class="sorting-filter__option"
+                  role="option"
+                  aria-selected="{% if option.value == sort_by %}true{% else %}false{% endif %}"
+                  tabindex="{% if option.value == sort_by %}0{% else %}-1{% endif %}"
+                >
+                  <input
+                    type="radio"
+                    name="sort_by"
+                    id="sort-option-{{ option.value }}-{{ section_id }}"
+                    {% if suffix != blank %}
+                      form="FacetFiltersForm--{{ section_id }}-{{ suffix }}"
+                    {% endif %}
+                    value="{{ option.value }}"
+                    class="sorting-filter__input"
+                    data-option-name="{{ option.name }}"
+                    {% if option.value == sort_by %}
+                      checked
+                    {% endif %}
+                    aria-hidden="true"
+                  >
+                  <span class="svg-wrapper sorting-filter__checkmark"></span>
+                  <span class="sorting-filter__label">{{ option.name }}</span>
+                </div>
+              </label>
+            {% endfor %}
+          </div>
+        </floating-panel-component>
+      </details>
+    {% endcapture %}
+    {%- liquid
+      assign is_horizontal = false
+      if filter_style == 'horizontal'
+        assign is_horizontal = true
+      endif
+    -%}
+    {% render 'accordion-custom-component',
+      children: accordion_children,
+      disable_animation_on_desktop: is_horizontal,
+      close_with_escape: is_horizontal
+    %}
+  {% endif %}
 </sorting-filter-component>
 
 {% stylesheet %}
@@ -235,7 +234,8 @@
     min-width: var(--facets-panel-min-width);
     min-height: 0;
 
-    transition: grid-template-rows var(--animation-speed-slow) var(--animation-easing),
+    transition:
+      grid-template-rows var(--animation-speed-slow) var(--animation-easing),
       opacity var(--animation-speed-slow) var(--animation-easing);
   }
 
@@ -294,6 +294,16 @@
 
   .sorting-filter__checkmark {
     visibility: hidden;
+    background-color: currentcolor;
+    mask-image: var(--icon-checkmark-mask);
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background-color: canvastext;
+    }
   }
 
   *:checked ~ .sorting-filter__checkmark {

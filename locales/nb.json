@@ -280,7 +280,7 @@
     "view_cart": "Vis handlekurv",
     "your_cart": "Handlekurven din",
     "items_added_to_cart": {
-      "one": "Én vare er lagt til i handlekurven",
+      "one": "{{ count }} vare lagt i handlekurven",
       "other": "{{ count }} varer er lagt til i handlekurven"
     },
     "item_count_cutoff": "Mer enn {{ count }} varer",
@@ -303,7 +303,8 @@
     "in_store_available": "På lager i butikk",
     "in_store_also_available": "Selges også i butikk – du kan kjøpe dette fysisk her",
     "in_store_only": "Kjøp fysisk i denne butikken. Henting tilbys ikke her.",
-    "in_store_available_at_html": "På lager hos <b>{{ location }}</b>"
+    "in_store_available_at_html": "På lager hos <b>{{ location }}</b>",
+    "items_added_to_cart_single": "Én vare er lagt til i handlekurven"
   },
   "gift_cards": {
     "issued": {

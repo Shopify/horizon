@@ -281,7 +281,7 @@
     "view_cart": "Преглед на количката",
     "your_cart": "Вашата количка",
     "items_added_to_cart": {
-      "one": "1 артикул е добавен в количката",
+      "one": "{{ count }} артикул е добавен в количката",
       "other": "{{ count }} артикула са добавени в количката"
     },
     "quick_order_list": "Бърз списък с поръчки",
@@ -303,7 +303,8 @@
     "in_store_available": "В наличност в магазина",
     "in_store_also_available": "Продава се и в магазина — можете да го закупите тук на място",
     "in_store_only": "Закупете на място в този магазин. Тук не се предлага получаване.",
-    "in_store_available_at_html": "В наличност в <b>{{ location }}</b>"
+    "in_store_available_at_html": "В наличност в <b>{{ location }}</b>",
+    "items_added_to_cart_single": "1 артикул е добавен в количката"
   },
   "gift_cards": {
     "issued": {

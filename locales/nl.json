@@ -280,7 +280,7 @@
     "view_cart": "Winkelwagen bekijken",
     "your_cart": "Je winkelwagen",
     "items_added_to_cart": {
-      "one": "1 artikel verwijderd uit winkelwagen",
+      "one": "{{ count }} artikel toegevoegd aan de winkelwagen",
       "other": "{{ count }} artikelen toegevoegd aan winkelwagen"
     },
     "item_count_cutoff": "Meer dan {{ count }} artikelen",
@@ -303,7 +303,8 @@
     "in_store_available": "Op voorraad in de winkel",
     "in_store_also_available": "Ook te koop in de winkel: je kunt dit hier persoonlijk kopen",
     "in_store_only": "Persoonlijk te koop in deze winkel. Afhalen is hier niet mogelijk.",
-    "in_store_available_at_html": "Op voorraad bij <b>{{ location }}</b>"
+    "in_store_available_at_html": "Op voorraad bij <b>{{ location }}</b>",
+    "items_added_to_cart_single": "1 artikel verwijderd uit winkelwagen"
   },
   "gift_cards": {
     "issued": {

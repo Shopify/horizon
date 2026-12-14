@@ -303,7 +303,7 @@
       "other": "{{ count }}টি পণ্য"
     },
     "items_added_to_cart": {
-      "one": "কার্টে 1টি আইটেম যোগ করা হয়েছে",
+      "one": "কার্টে {{ count }}টি আইটেম যোগ করা হয়েছে",
       "other": "কার্টে {{ count }}টি আইটেম যোগ করা হয়েছে"
     },
     "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "শুল্ক এবং ট্যাক্স অন্তর্ভুক্ত। চেকআউটে ডিসকাউন্ট, ফি এবং <a href=\"{{ link }}\">শিপিং</a> হিসাব করা হয়।",
@@ -323,7 +323,8 @@
     "in_store_available": "স্টোরে স্টকে আছে",
     "in_store_also_available": "স্টোরেও বিক্রি হয়, আপনি সরাসরি এখান থেকে এটি কিনতে পারবেন",
     "in_store_only": "এই স্টোরে সরাসরি এসে কিনুন। এখানে পিকআপের সুবিধা নেই।",
-    "in_store_available_at_html": "<b>{{ location }}</b>-এ স্টকে আছে"
+    "in_store_available_at_html": "<b>{{ location }}</b>-এ স্টকে আছে",
+    "items_added_to_cart_single": "কার্টে 1টি আইটেম যোগ করা হয়েছে"
   },
   "fields": {
     "separator": "থেকে"

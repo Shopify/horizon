@@ -17,6 +17,9 @@ import { SlideshowSelectEvent } from '@theme/events';
 // The threshold for determining visibility of slides.
 const SLIDE_VISIBLITY_THRESHOLD = 0.7;
 const DRAG_THRESHOLD = 5;
+// The number of animation frames that the content of the centered slide stays in its resting state
+// after the loop transition moves slides.
+const TIMELINE_REFRESH_FRAMES = 3;
 
 /**
  * Shared viewport observer manager for lazy scroll enablement.
@@ -139,7 +142,9 @@ export class Slideshow extends Component {
       if (!this.isConnected) return;
     }
 
-    const slideCount = this.slides?.length || 0;
+    // Count hidden slides too: select() reveals a hidden slide (a product card previews a variant
+    // image this way), and it needs the scroller even when only one slide is visible.
+    const slideCount = this.refs.slides?.length || 0;
     slideCount <= 1 ? this.#setupSlideshowWithoutControls() : this.#setupSlideshow();
   }
 
@@ -152,15 +157,11 @@ export class Slideshow extends Component {
     if (this.#scroll) {
       const { scroller } = this.refs;
       scroller.removeEventListener('mousedown', this.#handleMouseDown);
-      this.#scroll.destroy();
-    }
-
-    const slideCount = this.slides?.length || 0;
-    if (slideCount > 1) {
       this.removeEventListener('mouseenter', this.suspend);
       this.removeEventListener('mouseleave', this.resume);
       this.removeEventListener('pointerenter', this.#handlePointerEnter);
       document.removeEventListener('visibilitychange', this.#handleVisibilityChange);
+      this.#scroll.destroy();
     }
 
     if (this.#resizeObserver) {
@@ -258,6 +259,8 @@ export class Slideshow extends Component {
       const targetSlide = slides[index];
       if (!targetSlide || !currentSlide) return;
 
+      this.#refreshTimeline(currentSlide);
+
       // Create a placeholder in the original DOM position of targetSlide
       const placeholder = document.createElement('slideshow-slide');
       targetSlide.before(placeholder);
@@ -277,19 +280,13 @@ export class Slideshow extends Component {
         await this.#scroll.finished;
         this.#disabled = false;
 
+        this.#refreshTimeline(targetSlide);
+
         // Restore the slide back to its original position. This triggers a scroll event.
         placeholder.replaceWith(targetSlide);
 
         // Instantly scroll to the target slide as its position will have changed
         this.#scroll.to(targetSlide, { instant: true });
-
-        // Force Safari to recalculate the timeline state on timeline refresh (after loop)
-        requestAnimationFrame(() => {
-          this.setAttribute('refreshing-timeline', '');
-          requestAnimationFrame(() => {
-            this.removeAttribute('refreshing-timeline');
-          });
-        });
       });
     }
 
@@ -318,6 +315,49 @@ export class Slideshow extends Component {
         id: slide.getAttribute('slide-id'),
       })
     );
+  }
+
+  /**
+   * The animation frame request of the current timeline refresh.
+   * @type {number}
+   */
+  #refreshFrame = 0;
+
+  /**
+   * The centered slide whose content stays in its resting state during the current timeline refresh.
+   * @type {HTMLElement | undefined}
+   */
+  #restingSlide;
+
+  /**
+   * Holds the content of the centered slide in its resting state while the loop transition moves
+   * slides in the DOM and jumps the scroll position. For the next frames, the content's scroll-driven
+   * animation can read a stale or unresolved view timeline and paint the content of the centered
+   * slide as hidden, also when the smooth scroll to the target slide starts in the same frame. The
+   * content of the other slides stays hidden, as in their reveal state at the edges, so the hints of
+   * a slideshow with hints do not show content. Turning the animation off and on again also makes
+   * Safari recalculate the timeline state after the loop.
+   * @param {HTMLElement} restingSlide - The slide that is centered when the slides move.
+   */
+  #refreshTimeline(restingSlide) {
+    let frames = TIMELINE_REFRESH_FRAMES;
+    const step = () => {
+      frames -= 1;
+      if (frames > 0) {
+        this.#refreshFrame = requestAnimationFrame(step);
+      } else {
+        this.removeAttribute('refreshing-timeline');
+        this.#restingSlide?.removeAttribute('resting');
+        this.#restingSlide = undefined;
+      }
+    };
+
+    this.#restingSlide?.removeAttribute('resting');
+    this.#restingSlide = restingSlide;
+    restingSlide.setAttribute('resting', '');
+    this.setAttribute('refreshing-timeline', '');
+    cancelAnimationFrame(this.#refreshFrame);
+    this.#refreshFrame = requestAnimationFrame(step);
   }
 
   /**

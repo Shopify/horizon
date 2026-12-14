@@ -480,7 +480,7 @@
     --animation-timing-default: cubic-bezier(0, 0, 0.2, 1);
     --animation-timing-fade-in: cubic-bezier(0.16, 1, 0.3, 1);
     --animation-timing-fade-out: cubic-bezier(0.4, 0, 0.2, 1);
-    /* Spring definitions suffixed with perceptual duration (d<ms>) and bounce (b<%>)*/
+    /* Spring definitions suffixed with perceptual duration (d<ms>) and bounce (b<%>); each easing needs a fallback in the @supports rule after :root */
     --spring-d300-b0-easing: linear(0, 0.0033 0.81%, 0.027 2.42%, 0.0916 4.84%, 0.4745 15.32%, 0.6422 20.97%, 0.7175, 0.7789, 0.8283 30.64%, 0.876, 0.9111 38.71%, 0.941, 0.9611 48.39%, 0.9707, 0.978 54.84%, 0.9885 62.1%, 0.9949 70.97%, 0.9982 82.26%, 0.9997 100%);
     --spring-d300-b0-duration: 0.4980s;
     --spring-d280-b0-easing: linear(0, 0.0044, 0.0164 1.85%, 0.085 4.63%, 0.4571 14.81%, 0.575 18.52%, 0.6505, 0.7148 24.07%, 0.7849, 0.8393, 0.8809 35.18%, 0.9189, 0.9453 44.44%, 0.9662, 0.9793 55.55%, 0.9894 62.95%, 0.995 71.28%, 0.9982 82.39%, 0.9997 99.98%);
@@ -534,6 +534,8 @@
     --icon-size-md: 1.375rem;
     --icon-size-lg: 1.5rem;
     --icon-stroke-width: {% if settings.icon_stroke == 'thin' %}1px{% elsif settings.icon_stroke == 'heavy' %}2px{% else %}1.5px{% endif %};
+    --icon-add-to-cart-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='{% if settings.icon_stroke == 'thin' %}1{% elsif settings.icon_stroke == 'heavy' %}2{% else %}1.5{% endif %}' stroke-linecap='round'%3E%3Cpath stroke-linejoin='round' d='M16.608 9.421V6.906H3.392v8.016c0 .567.224 1.112.624 1.513.4.402.941.627 1.506.627H8.63M8.818 3h2.333c.618 0 1.212.247 1.649.686a2.35 2.35 0 0 1 .683 1.658v1.562H6.486V5.344c0-.622.246-1.218.683-1.658A2.33 2.33 0 0 1 8.82 3'/%3E%3Cpath d='M14.608 12.563v5m2.5-2.5h-5'/%3E%3C/svg%3E");
+    --icon-checkmark-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M4.75439 10.7485L7.68601 14.5888C7.79288 14.7288 7.84632 14.7988 7.91174 14.8242C7.96907 14.8466 8.03262 14.8469 8.09022 14.8253C8.15596 14.8007 8.21026 14.7314 8.31886 14.5927L15.2475 5.74658' stroke='black' stroke-width='{% if settings.icon_stroke == 'thin' %}1{% elsif settings.icon_stroke == 'heavy' %}2{% else %}1.5{% endif %}' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
     /* Input */
     --input-padding-y: 0.8rem;
@@ -663,6 +665,16 @@
     --cart-secondary-font-family: var(--font-{{ settings.cart_price_font }}--family);
     --cart-secondary-font-style: var(--font-{{ settings.cart_price_font }}--style);
     --cart-secondary-font-weight: var(--font-{{ settings.cart_price_font }}--weight);
+  }
+
+  /* Without linear() (Safari and iOS before 17.2), an animation shorthand that uses a spring is invalid at computed-value time and resets, so the springs fall back to a cubic-bezier */
+  @supports not (animation-timing-function: linear(0, 1)) {
+    :root {
+      --spring-d300-b0-easing: var(--ease-out-quad);
+      --spring-d280-b0-easing: var(--ease-out-quad);
+      --spring-d220-b0-easing: var(--ease-out-quad);
+      --spring-d180-b0-easing: var(--ease-out-quad);
+    }
   }
 
   .custom-color-quick-add {

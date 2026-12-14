@@ -46,6 +46,16 @@
     assign collection_list_links = parent_link.links | where: 'type', 'collections_link'
     if collection_links.size == 0 and catalog_links.size == 0 and collection_list_links.size == 0
       assign menu_content_type = 'text'
+    else
+      if parent_link.links.size <= 4
+        assign columns_per_item = 2
+      else
+        assign columns_per_item = 1
+      endif
+
+      capture collection_image_sizes
+        render 'util-mega-menu-img-sizes-attr', menu_content_type: 'collection_images', settings: settings, grid_columns: grid_columns_count, grid_columns_tablet: grid_columns_count_tablet, grid_columns_collection_images: grid_columns_count_collection_images, parent_links_size: parent_link.links.size, columns_per_item: columns_per_item
+      endcapture
     endif
   endif
 
@@ -78,6 +88,20 @@
 >
   {% for link in parent_link.links %}
     {% liquid
+      # In collection image mode, links without an image stack in one shared column, and each link with an image gets a column of its own
+      assign link_image = ''
+      if menu_content_type == 'collection_images'
+        capture link_image
+          render 'link-featured-image', link: link, class: 'mega-menu__link-image', sizes: collection_image_sizes
+        endcapture
+        assign link_image = link_image | strip
+
+        if open_column_span and link_image != blank
+          echo '</li>'
+          assign open_column_span = false
+        endif
+      endif
+
       # Decide whether to open a column span, and how many columns of the grid to span
       if forloop.first or open_column_span == false
         assign open_column_span = true
@@ -111,26 +135,7 @@
         href="{{ link.url }}"
         class="mega-menu__link {% if link.links != blank %}mega-menu__link--parent{% endif %}"
       >
-        {% if menu_content_type == 'collection_images' %}
-          {%- capture collection_image_sizes -%}
-            {%- if parent_link.links.size <= 4 -%}
-              {%- assign columns_per_item = 2 -%}
-            {%- else -%}
-              {%- assign columns_per_item = 1 -%}
-            {%- endif -%}
-            {%- render 'util-mega-menu-img-sizes-attr',
-              menu_content_type: 'collection_images',
-              settings: settings,
-              grid_columns: grid_columns_count,
-              grid_columns_tablet: grid_columns_count_tablet,
-              grid_columns_collection_images: grid_columns_count_collection_images,
-              parent_links_size: parent_link.links.size,
-              columns_per_item: columns_per_item
-            -%}
-          {%- endcapture -%}
-
-          {% render 'link-featured-image', link: link, class: 'mega-menu__link-image', sizes: collection_image_sizes %}
-        {% endif %}
+        {{ link_image }}
         <span class="wrap-text">
           {{- link.title -}}
         </span>
@@ -168,7 +173,9 @@
       if forloop.last
         assign open_column_span = false
       elsif menu_content_type == 'collection_images'
-        assign open_column_span = false
+        if link_image != blank
+          assign open_column_span = false
+        endif
       elsif next_linklist.links != blank
         assign open_column_span = false
       elsif link.links != blank and next_linklist.links == blank

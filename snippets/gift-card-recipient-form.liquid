@@ -78,7 +78,8 @@
           autocapitalize="off"
           autocomplete="email"
           pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
-          value="{{ form.email }}"
+          value="{{ form.email | escape }}"
+          disabled
           {% if form.errors contains 'email' %}
             aria-invalid="true"
             aria-describedby="RecipientForm-email-error-{{ block.id }}"
@@ -109,8 +110,9 @@
           id="Recipient-name-{{ block.id }}"
           name="properties[Recipient name]"
           placeholder="{{ 'content.recipient_form_name_label' | t }}"
-          value="{{ form.name }}"
+          value="{{ form.name | escape }}"
           maxlength="100"
+          disabled
           {% if form.errors contains 'name' %}
             aria-invalid="true"
             aria-describedby="RecipientForm-name-error-{{ block.id }}"
@@ -148,11 +150,12 @@
           maxlength="{{ max_chars_message }}"
           placeholder="{{ 'content.recipient_form_message' | t }}"
           aria-label="{{ message_label_rendered }} {{ max_chars_message_rendered }}"
+          disabled
           {% if form.errors contains 'message' %}
             aria-invalid="true"
             aria-describedby="RecipientForm-message-error-{{ block.id }}"
           {% endif %}
-        >{{ form.message }}</textarea>
+        >{{ form.message | escape }}</textarea>
 
         <label
           for="Recipient-message-{{ block.id }}"
@@ -195,7 +198,8 @@
           name="properties[Send on]"
           placeholder="{{ 'content.recipient_form_send_on_label' | t }}"
           pattern="\d{4}-\d{2}-\d{2}"
-          value="{{ form.send_on }}"
+          value="{{ form.send_on | escape }}"
+          disabled
           {% if form.errors contains 'send_on' %}
             aria-invalid="true"
             aria-describedby="RecipientForm-send_on-error-{{ block.id }}"

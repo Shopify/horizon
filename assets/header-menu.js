@@ -379,11 +379,16 @@ class HeaderMenu extends Component {
   };
 
   /**
-   * Deactivate the active item after a delay
+   * Deactivate the active item after a delay.
+   *
+   * A blur while the pointer is still over the item does not close its submenu: a focus trap
+   * (such as the open cart drawer's) can move focus away during the press on a submenu link, and
+   * closing the submenu then would take the link out from under the click. Pointer leave closes it.
    * @param {PointerEvent | FocusEvent} event
    */
   deactivate(event) {
     if (!(event.target instanceof Element)) return;
+    if (event.type === 'blur' && event.target.matches(':hover')) return;
 
     const menu = findSubmenu(this.#state.activeItem);
     // Keep the submenu open while focus moves between the link, its disclosure
@@ -564,8 +569,10 @@ class HeaderMenu extends Component {
 
     const isOverlapSituation = this.headerComponent.hasAttribute('data-submenu-overlap-bottom-row');
 
+    const headerTopRow = /** @type {HTMLElement | null} */ (this.headerComponent.querySelector('.header__row--top'));
+
     return isOverlapSituation && this.headerComponent.offsetHeight > 0
-      ? /** @type {HTMLElement | null} */ (this.headerComponent.querySelector('.header__row--top'))?.offsetHeight ?? 0
+      ? (headerTopRow?.offsetHeight ?? 0)
       : this.headerComponent.offsetHeight;
   }
 

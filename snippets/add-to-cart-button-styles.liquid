@@ -55,7 +55,8 @@
     animation-duration: var(--animation-speed);
     animation-timing-function: var(--animation-easing);
     animation-fill-mode: forwards;
-    transition: width var(--animation-speed) var(--animation-easing),
+    transition:
+      width var(--animation-speed) var(--animation-easing),
       opacity var(--animation-speed) var(--animation-easing);
   }
 
@@ -182,6 +183,28 @@
         transition-duration: calc((calc(var(--burst-speed) * 1s)));
         transition-delay: calc(((var(--base-delay) + (var(--check-speed) * var(--step-delay))) * 1s));
         transition-timing-function: var(--ease-out-cubic);
+      }
+
+      /* The script inserts the burst on the first add, so it has no earlier style to start these transitions from. These values repeat the burst's styles without `data-added` */
+      @starting-style {
+        .check {
+          opacity: 0.2;
+          scale: 0.8;
+          filter: blur(2px);
+        }
+
+        .tick,
+        .ring {
+          scale: none;
+        }
+
+        .ring {
+          opacity: 1;
+        }
+
+        .line {
+          stroke-dashoffset: -1.5;
+        }
       }
     }
 

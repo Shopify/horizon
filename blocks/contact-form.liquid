@@ -68,7 +68,7 @@
         class="contact-form__input"
         autocomplete="name"
         name="contact[name]"
-        value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+        value="{{ form.name }}"
         placeholder="{{ 'blocks.contact_form.name' | t }}"
       >
 
@@ -87,7 +87,7 @@
         name="contact[email]"
         spellcheck="false"
         autocapitalize="off"
-        value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+        value="{{ form.email }}"
         aria-required="true"
         {% if form.errors contains 'email' and form_matches %}
           aria-invalid="true"
@@ -110,7 +110,7 @@
       autocomplete="tel"
       name="contact[phone]"
       pattern="[0-9\-]*"
-      value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}"
+      value="{{ form.phone }}"
       placeholder="{{ 'blocks.contact_form.phone' | t }}"
     >
 

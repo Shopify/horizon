@@ -290,7 +290,7 @@
     "view_cart": "Peržiūrėti krepšelį",
     "your_cart": "Jūsų krepšelis",
     "items_added_to_cart": {
-      "one": "1 prekė pridėta prie krepšelio",
+      "one": "Į krepšelį pridėtas {{ count }} daiktas",
       "other": "{{ count }} prekių pridėta prie krepšelio",
       "few": "{{ count }} prekių pridėta prie krepšelio",
       "many": "{{ count }} prekių pridėta prie krepšelio"
@@ -315,7 +315,8 @@
     "in_store_available": "Yra atsargų parduotuvėje",
     "in_store_also_available": "Taip pat parduodama parduotuvėje – galite įsigyti vietoje.",
     "in_store_only": "Įsigykite vietoje šioje parduotuvėje. Atsiėmimas čia negalimas.",
-    "in_store_available_at_html": "Yra atsargų šioje vietoje: <b>{{ location }}</b>"
+    "in_store_available_at_html": "Yra atsargų šioje vietoje: <b>{{ location }}</b>",
+    "items_added_to_cart_single": "1 prekė pridėta prie krepšelio"
   },
   "gift_cards": {
     "issued": {

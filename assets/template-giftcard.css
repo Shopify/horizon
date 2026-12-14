@@ -134,7 +134,8 @@
   position: absolute;
   top: calc((var(--padding-lg) + var(--font-paragraph--size)) * -1);
   inset-inline: 0;
-  transition: opacity var(--animation-speed) var(--animation-easing),
+  transition:
+    opacity var(--animation-speed) var(--animation-easing),
     transform var(--animation-speed) var(--animation-easing);
   opacity: 0;
   transform: translateY(var(--padding-md));

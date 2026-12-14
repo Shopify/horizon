@@ -303,7 +303,7 @@
       "other": "{{ count }} პროდუქტი"
     },
     "items_added_to_cart": {
-      "one": "კალათას დაემატა 1 ერთეული",
+      "one": "კალათაში დაემატა {{ count }} ერთეული",
       "other": "კალათას დაემატა {{ count }} ერთეული"
     },
     "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "ბაჟი და გადასახადები შედის ფასში. ფასდაკლებები, მოსაკრებლები და <a href=\"{{ link }}\">მიწოდება</a> გამოითვლება შეკვეთის გაფორმებისას.",
@@ -323,7 +323,8 @@
     "in_store_available": "მაღაზიაში მარაგშია",
     "in_store_also_available": "ასევე იყიდება მაღაზიაში — შეგიძლია შეიძინო ადგილზე",
     "in_store_only": "შეიძინე ადგილზე ამ მაღაზიაში. აქ გატანა არ არის ხელმისაწვდომი.",
-    "in_store_available_at_html": "მარაგშია <b>{{ location }}</b> ლოკაციაზე"
+    "in_store_available_at_html": "მარაგშია <b>{{ location }}</b> ლოკაციაზე",
+    "items_added_to_cart_single": "კალათას დაემატა 1 ერთეული"
   },
   "fields": {
     "separator": "-მდე"

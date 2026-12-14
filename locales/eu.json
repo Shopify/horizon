@@ -303,7 +303,7 @@
       "other": "{{ count }} produktu"
     },
     "items_added_to_cart": {
-      "one": "Produktu 1 saskira gehitu da",
+      "one": "Gehitu da {{ count }} produktu saskira",
       "other": "{{ count }} produktu saskira gehitu dira"
     },
     "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "Aduana-zergak eta zergak barne. Deskontuak, tasak eta <a href=\"{{ link }}\">bidalketa</a> ordainketa-prozesuan kalkulatuko dira.",
@@ -323,7 +323,8 @@
     "in_store_available": "Izakinak eskuragarri dendan",
     "in_store_also_available": "Dendan ere salgai — aurrez aurre eros dezakezu hemen",
     "in_store_only": "Erosi aurrez aurre denda honetan. Hemen ez da bilketarik eskaintzen.",
-    "in_store_available_at_html": "Izakinak eskuragarri <b>{{ location }}</b> kokapenean"
+    "in_store_available_at_html": "Izakinak eskuragarri <b>{{ location }}</b> kokapenean",
+    "items_added_to_cart_single": "Produktu 1 saskira gehitu da"
   },
   "fields": {
     "separator": "-"

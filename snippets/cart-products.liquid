@@ -265,15 +265,32 @@
                       {%- if has_visible_properties -%}
                         <dl class="cart-items__properties">
                           {%- for property in item.properties -%}
-                            {%- assign property_first_char = property.first | slice: 0 -%}
+                            {%- liquid
+                              assign property_first_char = property.first | slice: 0
+                              assign property_is_upload_link = false
+                            -%}
                             {%- if property.last != blank and property_first_char != '_' -%}
+                              {%- liquid
+                                capture property_value
+                                  echo property.last
+                                endcapture
+
+                                if property.last contains '/uploads/'
+                                  assign property_http_prefix = property_value | slice: 0, 7 | downcase
+                                  assign property_https_prefix = property_value | slice: 0, 8 | downcase
+
+                                  if property_http_prefix == 'http://' or property_https_prefix == 'https://'
+                                    assign property_is_upload_link = true
+                                  endif
+                                endif
+                              -%}
                               <div class="cart-items__property">
                                 <dt>{{ property.first }}:</dt>
                                 <dd>
-                                  {%- if property.last contains '/uploads/' -%}
-                                    <a href="{{ property.last }}">{{ property.last | split: '/' | last }}</a>
+                                  {%- if property_is_upload_link -%}
+                                    <a href="{{ property_value }}">{{ property_value | split: '/' | last }}</a>
                                   {%- else -%}
-                                    {{ property.last }}
+                                    {{ property_value }}
                                   {%- endif -%}
                                 </dd>
                               </div>
@@ -756,7 +773,8 @@
     opacity: 1;
     overflow: hidden;
     transform: translateY(0);
-    transition: opacity var(--drawer-animation-speed) var(--animation-easing),
+    transition:
+      opacity var(--drawer-animation-speed) var(--animation-easing),
       transform var(--drawer-animation-speed) var(--animation-easing);
 
     @starting-style {

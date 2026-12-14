@@ -10,6 +10,7 @@
   @param {string} media_gallery - Captured HTML for the product media gallery block
   @param {string} product_details - Captured HTML for the product details block
   @param {string} additional_blocks - Captured HTML for additional section blocks
+  @param {boolean} [show_skip_link] - Render the skip-to-product link (product page section only)
 
   @example
   {% capture media_gallery %}
@@ -46,6 +47,15 @@
   assign product_has_media = true
   if product.media.size == 0
     assign product_has_media = false
+  endif
+
+  # A Featured product section must render the same markup on its own page and in the
+  # /products/... section render that its variant changes fetch, so it never gets the skip link
+  assign render_skip_link = false
+  if show_skip_link and product_has_media and request.page_type == 'product'
+    if settings.desktop_media_position == 'left'
+      assign render_skip_link = true
+    endif
   endif
 
   # Build product grid class
@@ -90,7 +100,7 @@
   style="{% render 'spacing-style', settings: settings %} --gap: {{ settings.gap }}px;"
   data-testid="product-information"
 >
-  {% if settings.desktop_media_position == 'left' and product_has_media and request.page_type == 'product' %}
+  {% if render_skip_link %}
     {% assign product_href = '#ProductInformation-' | append: section_id %}
     {% render 'skip-to-content-link', href: product_href, text: 'accessibility.skip_to_product_info' %}
   {% endif %}

@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from '@theme/utilities';
+
 const PAGE_WRAPPER_SELECTOR = '.page-wrapper';
 const SQUEEZE_QUERY = window.matchMedia('(min-width: 990px)');
 
@@ -120,6 +122,154 @@ window.addEventListener('popstate', () => {
     restoreSavedScrollTop(scrollTop);
   });
 });
+
+/** The pixels that an arrow key scrolls, as in Chromium and WebKit. */
+const KEYBOARD_LINE_STEP = 40;
+
+/** The part of the visible height that Page Up, Page Down and Space scroll, as in Chromium. */
+const KEYBOARD_PAGE_FRACTION = 0.875;
+
+/**
+ * The target of the newest pointer press. While it is in the document, the browser scrolls from it.
+ *
+ * @type {EventTarget | null}
+ */
+let pointerPressTarget = null;
+
+/**
+ * The newest keyboard scroll of `.page-wrapper` while its smooth scroll runs, so that a key pressed
+ * meanwhile adds to its destination.
+ *
+ * @type {{ from: number, to: number } | null}
+ */
+let keyboardScroll = null;
+
+/**
+ * Forgets the newest keyboard scroll when it ends or another way of scrolling takes over, so that
+ * the next key scrolls from where the page is.
+ */
+function forgetKeyboardScroll() {
+  keyboardScroll = null;
+}
+
+window.addEventListener(
+  'pointerdown',
+  (event) => {
+    pointerPressTarget = event.target;
+    forgetKeyboardScroll();
+  },
+  { capture: true, passive: true }
+);
+
+window.addEventListener('wheel', forgetKeyboardScroll, { capture: true, passive: true });
+
+window.addEventListener(
+  'scrollend',
+  (event) => {
+    if (event.target instanceof Element && event.target.matches(PAGE_WRAPPER_SELECTOR)) forgetKeyboardScroll();
+  },
+  { capture: true }
+);
+
+/**
+ * Whether the browser has no element to scroll from: no element has focus, the newest pointer
+ * press is not in the document, and the page has no selection or caret.
+ *
+ * @returns {boolean}
+ */
+function hasNoKeyboardScrollStart() {
+  const { activeElement } = document;
+  if (activeElement && activeElement !== document.body && activeElement !== document.documentElement) return false;
+  if (pointerPressTarget instanceof Node && pointerPressTarget.isConnected) return false;
+
+  const selection = document.getSelection();
+  return !selection || selection.type === 'None';
+}
+
+/**
+ * Returns the scroll offset that a scroll key moves the scroll container to, before it is kept inside
+ * the scroll range, or `null` when the key does not scroll.
+ *
+ * @param {KeyboardEvent} event
+ * @param {Element} container
+ * @param {number} start - The offset to scroll from.
+ * @returns {number | null}
+ */
+function keyboardScrollOffset(event, container, start) {
+  const page = Math.max(Math.floor(container.clientHeight * KEYBOARD_PAGE_FRACTION), 1);
+
+  if (event.key === ' ') return start + (event.shiftKey ? -page : page);
+  if (event.shiftKey) return null;
+
+  switch (event.key) {
+    case 'ArrowDown':
+      return start + KEYBOARD_LINE_STEP;
+    case 'ArrowUp':
+      return start - KEYBOARD_LINE_STEP;
+    case 'PageDown':
+      return start + page;
+    case 'PageUp':
+      return start - page;
+    case 'End':
+      return container.scrollHeight;
+    case 'Home':
+      return 0;
+    default:
+      return null;
+  }
+}
+
+/**
+ * Keyboard scrolling of `.page-wrapper` before the shopper focuses or presses anything.
+ *
+ * In the squeeze layout (desktop ≥990px) the document cannot scroll. A browser scrolls from the
+ * focused element, or else from the element of the newest pointer press, and with neither it scrolls
+ * the document. So on a fresh page load the arrow keys, Page Up, Page Down, Space, Home and End do
+ * nothing. This handler scrolls `.page-wrapper` for them instead. It moves no focus, so the skip link
+ * stays the first Tab stop and no focus ring shows. Once focus, a pointer press or a selection gives
+ * the browser an element to scroll from, the browser scrolls as usual.
+ *
+ * It listens on `window` in the bubble phase, after every other listener, and skips a key that a
+ * component already handled. A key that the browser keeps also ends a pending keyboard scroll,
+ * because the browser may scroll the page with it.
+ *
+ * @param {KeyboardEvent} event
+ */
+function scrollPageWrapperWithKey(event) {
+  if (
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    !SQUEEZE_QUERY.matches ||
+    document.documentElement.hasAttribute('scroll-lock') ||
+    !hasNoKeyboardScrollStart()
+  ) {
+    forgetKeyboardScroll();
+    return;
+  }
+
+  const container = document.querySelector(PAGE_WRAPPER_SELECTOR);
+  if (!container) return;
+
+  const current = container.scrollTop;
+  const pending = keyboardScroll;
+  const isScrolling =
+    pending !== null && current >= Math.min(pending.from, pending.to) && current <= Math.max(pending.from, pending.to);
+  const start = isScrolling ? pending.to : current;
+  const offset = keyboardScrollOffset(event, container, start);
+  if (offset === null) return;
+
+  event.preventDefault();
+
+  const maxScrollTop = Math.max(0, container.scrollHeight - container.clientHeight);
+  const top = Math.min(Math.max(offset, 0), maxScrollTop);
+  keyboardScroll = { from: current, to: top };
+  container.scrollTo({ top, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+}
+
+window.addEventListener('keydown', scrollPageWrapperWithKey);
 
 /**
  * Returns the appropriate target for listening to scroll events.

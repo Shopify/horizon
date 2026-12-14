@@ -4,10 +4,11 @@
   @param {boolean} can_add_to_cart - Whether the product can be added to the cart.
   @param {string} add_to_cart_text - The text to display on the button.
   @param {object} product - The product object to be added to the cart.
-  @param {boolean} show_icon - Whether to render the cart icon.
+  @param {boolean} show_icon - Whether to render the inline cart icon. Quick add buttons draw theirs with CSS.
   @param {string} [class] - Additional CSS classes to apply to the button.
   @param {string} [id] - The ID attribute for the button.
   @param {string} [data_testid] - The data-testid attribute for testing.
+  @param {string} [form_id] - The ID of a form outside the button to submit. The button then submits the variant ID itself.
 {%- enddoc -%}
 
 {%- liquid
@@ -28,7 +29,13 @@
       id="{{ id }}"
     {% endif %}
     type="submit"
-    name="add"
+    {% if form_id != blank %}
+      form="{{ form_id }}"
+      name="id"
+      value="{{ product.selected_or_first_available_variant.id }}"
+    {% else %}
+      name="add"
+    {% endif %}
     ref="addToCartButton"
     on:click="/handleClick"
     class="button {{ class }}"
@@ -48,11 +55,6 @@
       </span>
     {% endif %}
     {{- add_to_cart_text | default: default_add_to_cart_text -}}
-    {% comment %} checkmark burst markup {% endcomment %}
-    <span class="add-to-cart__added">
-      <span class="svg-wrapper add-to-cart__added-icon">
-        {{- 'icon-checkmark-burst.svg' | inline_asset_content -}}
-      </span>
-    </span>
+    {% # add-to-cart-component builds the checkmark burst on the first add %}
   </button>
 </add-to-cart-component>

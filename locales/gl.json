@@ -303,7 +303,7 @@
       "other": "{{ count }} produtos"
     },
     "items_added_to_cart": {
-      "one": "Engadiuse 1 artigo ao carro",
+      "one": "{{ count }} artigo engadido ao carro",
       "other": "Engadíronse {{ count }} artigos ao carro"
     },
     "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "Aranceis e impostos incluídos. Os descontos, os cargos e o <a href=\"{{ link }}\">envío</a> calcúlanse no proceso de pagamento.",
@@ -323,7 +323,8 @@
     "in_store_available": "En stock na tenda",
     "in_store_also_available": "Tamén se vende na tenda: podes compralo aquí en persoa",
     "in_store_only": "Compra en persoa nesta tenda. Aquí non se ofrece a recollida.",
-    "in_store_available_at_html": "En stock en <b>{{ location }}</b>"
+    "in_store_available_at_html": "En stock en <b>{{ location }}</b>",
+    "items_added_to_cart_single": "Engadiuse 1 artigo ao carro"
   },
   "fields": {
     "separator": "a"

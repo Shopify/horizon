@@ -68,8 +68,12 @@ export default class VariantPicker extends Component {
 
     this.updateSelectedOption(event.target);
 
+    // A featured product section re-renders only itself, from a product URL whose response marks its
+    // product as the template's, so it never owns the page's URL or main content.
+    const isOnFeaturedProductSection = Boolean(this.closest('featured-product-information'));
     const isOnProductPage =
       this.dataset.templateProductMatch === 'true' &&
+      !isOnFeaturedProductSection &&
       !event.target.closest('product-card') &&
       !event.target.closest('quick-add-dialog');
 
@@ -78,13 +82,12 @@ export default class VariantPicker extends Component {
     const currentUrl = this.dataset.productUrl?.split('?')[0];
     const newUrl = selectedOption.dataset.connectedProductUrl;
     const loadsNewProduct = isOnProductPage && !!newUrl && newUrl !== currentUrl;
-    const isOnFeaturedProductSection = Boolean(this.closest('featured-product-information'));
 
     const morphElementSelector = loadsNewProduct
       ? 'main'
       : isOnFeaturedProductSection
-      ? 'featured-product-information'
-      : undefined;
+        ? 'featured-product-information'
+        : undefined;
 
     const { optionValueId = '', variantId = '', connectedProductUrl = '' } = selectedOption.dataset;
     this.fetchUpdatedSection(this.buildRequestUrl(selectedOption), {
@@ -507,6 +510,9 @@ export default class VariantPicker extends Component {
 
   /**
    * Re-renders the entire main content.
+   * Morphs a copy of the new main content: morph moves nodes out of its source tree, and product
+   * select listeners (such as media-gallery and local-pickup) read their own updated markup from the
+   * same `newHtml`.
    * @param {Document} newHtml - The new HTML.
    */
   updateMain(newHtml) {
@@ -517,7 +523,7 @@ export default class VariantPicker extends Component {
       throw new Error('No new main source found');
     }
 
-    morph(main, newMain);
+    morph(main, newMain.cloneNode(true));
   }
 
   /**

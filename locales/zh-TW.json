@@ -280,7 +280,7 @@
     "view_cart": "檢視購物車",
     "your_cart": "您的購物車",
     "items_added_to_cart": {
-      "one": "1 個品項已加入購物車",
+      "one": "已將 {{ count }} 個品項加入購物車",
       "other": "{{ count }} 個品項已加入購物車"
     },
     "item_count_cutoff": "超過 {{ count }} 個品項",
@@ -303,7 +303,8 @@
     "in_store_available": "商店有庫存",
     "in_store_also_available": "商店亦有販售，您可在此親自購買",
     "in_store_only": "請至此商店親自購買。此處不提供取貨服務。",
-    "in_store_available_at_html": "<b>{{ location }}</b> 有庫存"
+    "in_store_available_at_html": "<b>{{ location }}</b> 有庫存",
+    "items_added_to_cart_single": "1 個品項已加入購物車"
   },
   "gift_cards": {
     "issued": {

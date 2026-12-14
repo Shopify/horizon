@@ -69,7 +69,7 @@ export class AddToCartComponent extends Component {
    * @param {MouseEvent & {target: HTMLElement}} event - The click event.
    */
   handleClick(event) {
-    const form = this.closest('form');
+    const { form } = this.refs.addToCartButton;
     if (!form?.checkValidity()) return;
 
     // Check if adding would exceed max before animating
@@ -126,6 +126,18 @@ export class AddToCartComponent extends Component {
   }
 
   /**
+   * Clones the page's single checkmark burst into the button the first time it animates.
+   * The server HTML leaves out the burst and a re-render drops it again, so it is cloned when missing.
+   */
+  #insertCheckmarkBurst() {
+    const { addToCartButton } = this.refs;
+    if (addToCartButton.querySelector('.add-to-cart__added')) return;
+
+    const template = document.getElementById('CheckmarkBurst');
+    if (template instanceof HTMLTemplateElement) addToCartButton.append(template.content.cloneNode(true));
+  }
+
+  /**
    * Animates the add to cart button.
    */
   animateAddToCart = async function () {
@@ -139,6 +151,8 @@ export class AddToCartComponent extends Component {
     // Clear all existing timeouts
     this.#resetTimeouts.forEach(/** @param {number} timeoutId */ (timeoutId) => clearTimeout(timeoutId));
     this.#resetTimeouts = [];
+
+    this.#insertCheckmarkBurst();
 
     if (addToCartButton.dataset.added !== 'true') {
       addToCartButton.dataset.added = 'true';
@@ -333,6 +347,18 @@ class ProductFormComponent extends Component {
     this.#processAddToCart(undefined, undefined, event);
   }
 
+  /**
+   * Returns the button that submitted the form from outside this component, through its `form` attribute.
+   * @param {Event} [event]
+   * @returns {HTMLButtonElement | null}
+   */
+  #getOutsideSubmitter(event) {
+    const submitter = event instanceof SubmitEvent ? event.submitter : null;
+    if (!(submitter instanceof HTMLButtonElement) || this.contains(submitter)) return null;
+
+    return submitter;
+  }
+
   /** @returns {number} */
   #getQuantity() {
     return Number(this.refs.quantitySelector?.getValue?.()) || Number(this.dataset.quantityDefault) || 1;
@@ -362,14 +388,16 @@ class ProductFormComponent extends Component {
 
     if (this.#timeout) clearTimeout(this.#timeout);
 
-    const allAddToCartContainers = /** @type {NodeListOf<AddToCartComponent>} */ (
-      this.querySelectorAll('add-to-cart-component')
+    const outsideSubmitter = this.#getOutsideSubmitter(event);
+    const outsideContainer = outsideSubmitter?.closest('add-to-cart-component');
+    const allAddToCartContainers = /** @type {AddToCartComponent[]} */ (
+      outsideContainer ? [outsideContainer] : Array.from(this.querySelectorAll('add-to-cart-component'))
     );
+    const productId =
+      outsideSubmitter?.closest('[data-product-id]')?.getAttribute('data-product-id') ?? this.dataset.productId;
 
     if (!overrideVariantId) {
-      const anyButtonDisabled = Array.from(allAddToCartContainers).some(
-        (container) => container.refs.addToCartButton?.disabled
-      );
+      const anyButtonDisabled = allAddToCartContainers.some((container) => container.refs.addToCartButton?.disabled);
       if (anyButtonDisabled) return;
     }
 
@@ -419,6 +447,9 @@ class ProductFormComponent extends Component {
 
     const formData = new FormData(form);
 
+    if (outsideSubmitter) {
+      formData.set(outsideSubmitter.name, outsideSubmitter.value);
+    }
     if (overrideVariantId) {
       formData.set('id', overrideVariantId);
     }
@@ -486,7 +517,7 @@ class ProductFormComponent extends Component {
                   source: 'product-form-component',
                   sourceId: this.id.toString(),
                   itemCount,
-                  productId: this.dataset.productId,
+                  productId,
                 },
               })
             )
@@ -550,7 +581,7 @@ class ProductFormComponent extends Component {
                   source: 'product-form-component',
                   sourceId: this.id.toString(),
                   itemCount,
-                  productId: this.dataset.productId,
+                  productId,
                   sections: response.sections,
                   didError: false,
                 },
@@ -1015,7 +1046,7 @@ class ProductFormComponent extends Component {
     const variantId = resolveVariantId({
       resolvedVariantId,
       intendedVariantId: item.intendedVariantId,
-      hiddenInputValue: isLatestGeneration ? this.#getVariantIdInput() ?? null : null,
+      hiddenInputValue: isLatestGeneration ? (this.#getVariantIdInput() ?? null) : null,
       available: available ?? (isLatestGeneration ? !this.#isAddToCartDisabled() : undefined),
     });
 
@@ -1104,7 +1135,7 @@ class ProductFormComponent extends Component {
       if (matchingPicker) return matchingPicker;
     }
 
-    return pickers.length === 1 ? pickers[0] ?? null : null;
+    return pickers.length === 1 ? (pickers[0] ?? null) : null;
   }
 
   /**

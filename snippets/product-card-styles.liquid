@@ -19,6 +19,22 @@
     overflow: hidden;
   }
 
+  /* Cards without size settings skip the inline size variables, so these empty values stop a Group's width and height reaching the card. A Group's mobile width still reaches it */
+  .product-card {
+    --size-style-width: ;
+    --size-style-height: ;
+  }
+
+  /* Cards have no layout settings, so this rule sets the layout-panel-style values for them. The empty values stop a Group's alignment reaching the card */
+  .product-card__content {
+    --flex-direction: column;
+    --flex-wrap: nowrap;
+    --flex-wrap-mobile: wrap;
+    --horizontal-alignment: ;
+    --vertical-alignment: ;
+    --vertical-alignment-mobile: ;
+  }
+
   .product-grid__card swatches-variant-picker-component overflow-list::part(list) {
     flex-wrap: wrap;
   }

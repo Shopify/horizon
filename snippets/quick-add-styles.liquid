@@ -85,7 +85,7 @@
       scale: 1.03;
 
       /* Hover stabilizer: extends hit area to maintain hover state */
-      &::before {
+      &::after {
         content: '';
         position: absolute;
         inset: -10px;
@@ -121,10 +121,33 @@
     height: 22px;
   }
 
-  .quick-add__button > .add-to-cart-icon {
+  /* Cards draw the icon here instead of repeating its SVG. An SVG loaded through url() can't use the page's text color. So the SVG masks a box filled with the text color, and the icon follows the color scheme */
+  .quick-add__button::before {
+    content: '';
     flex-shrink: 0;
     width: var(--quick-add-icon-width);
     height: 100%;
+
+    /* The product hotspots button's height follows its content, where height: 100% leaves the icon with no height */
+    min-height: var(--icon-size-sm);
+    background-color: currentcolor;
+    mask-image: var(--icon-add-to-cart-mask);
+    mask-size: var(--icon-size-sm);
+    mask-repeat: no-repeat;
+    mask-position: center;
+
+    /* Forced colors replace background colors, which would hide the icon */
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background-color: buttontext;
+    }
+  }
+
+  /* Forced colors draw a disabled button's label in `graytext`, so the icon follows it */
+  .quick-add__button:disabled::before {
+    @media (forced-colors: active) {
+      background-color: graytext;
+    }
   }
 
   .quick-add__product-form-component {
@@ -164,7 +187,7 @@
     color: transparent;
   }
 
-  .quick-add__button[data-added='true'] > .add-to-cart-icon {
+  .quick-add__button[data-added='true']::before {
     opacity: 0;
   }
 
